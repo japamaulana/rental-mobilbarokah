@@ -17,8 +17,8 @@ class AdminSeeder extends Seeder
         // Only create admin if none exists
         if (Admin::count() === 0) {
             Admin::create([
-                'username' => env('ADMIN_USERNAME', 'admin'),
-                'password' => Hash::make(env('ADMIN_PASSWORD', 'admin123')),
+                'username' => env('ADMIN_USERNAME'),
+                'password' => Hash::make(env('ADMIN_PASSWORD')),
             ]);
         }
     }
