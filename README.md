@@ -32,8 +32,8 @@ Aplikasi web rental mobil berbasis Laravel dengan PostgreSQL database.
 
 1. **Clone repository**
 ```bash
-git clone https://github.com/japamaulana/rental-mobil.git
-cd rental-mobil
+git clone https://github.com/japamaulana/rental-mobilbarokah.git
+cd rental-mobilbarokah
 ```
 
 2. **Install dependencies**
@@ -116,13 +116,6 @@ npm run dev
 - ✅ Security Headers
 - ✅ Admin Authentication Middleware
 
-## Admin Access
-
-**URL**: `/secret-admin-login`
-**Default Credentials**:
-- Username: `admin`
-- Password: `admin123`
-
 > ⚠️ **Important**: Change default admin credentials in production!
 
 ## Database Schema
@@ -135,28 +128,6 @@ npm run dev
 - `cache` - Application cache
 - `jobs` - Background jobs
 - `sessions` - User sessions
-
-## Development
-
-### Available Commands:
-
-```bash
-# Run migrations
-php artisan migrate
-
-# Seed database
-php artisan db:seed
-
-# Clear cache
-php artisan cache:clear
-php artisan view:clear
-
-# Check PostgreSQL container
-docker ps | grep rental-mobil-postgres
-
-# Connect to PostgreSQL
-docker exec -it rental-mobil-postgres psql -U rental_user -d rental_mobil_db
-```
 
 ## Deployment
 
