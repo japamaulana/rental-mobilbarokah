@@ -1,0 +1,136 @@
+@import "tailwindcss";
+
+@theme {
+    --font-sans: "Instrument Sans", ui-sans-serif, system-ui, sans-serif,
+        "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol",
+        "Noto Color Emoji";
+}
+
+/* Smooth scroll */
+html {
+    scroll-behavior: smooth;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+    width: 8px;
+}
+::-webkit-scrollbar-track {
+    background: #f1f1f1;
+}
+::-webkit-scrollbar-thumb {
+    background: #c1c1c1;
+    border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: #a1a1a1;
+}
+
+/* Navbar link */
+.nav-link {
+    @apply text-gray-700 hover:text-blue-600 transition duration-300;
+}
+
+/* Section title */
+.section-title {
+    @apply text-3xl md:text-4xl font-bold mb-10 text-center text-gray-800;
+}
+
+/* Buttons */
+.btn-primary {
+    @apply px-6 py-3 bg-gradient-to-r from-blue-600 to-blue-700 text-white font-semibold rounded-xl shadow-lg hover:shadow-xl hover:from-blue-700 hover:to-blue-800 transition-all duration-300 transform hover:-translate-y-0.5;
+}
+.btn-secondary {
+    @apply mt-4 inline-block px-4 py-2 bg-gray-600 text-white rounded-xl hover:bg-gray-700 transition-all duration-300;
+}
+
+/* Card Mobil Modern */
+.car-card {
+    @apply bg-white rounded-2xl shadow-lg overflow-hidden
+           transition-all duration-300 transform hover:-translate-y-2 hover:shadow-2xl border border-gray-100;
+}
+.car-img {
+    @apply w-full h-48 md:h-56 flex items-center justify-center bg-gradient-to-br from-gray-50 to-gray-100;
+}
+.car-content {
+    @apply p-5 md:p-6;
+}
+.car-title {
+    @apply text-lg md:text-xl font-bold text-gray-800 mb-2;
+}
+.car-price {
+    @apply text-base md:text-lg font-bold text-blue-600;
+}
+.car-desc {
+    @apply text-sm text-gray-500 mb-3 leading-relaxed;
+}
+.car-btn {
+    @apply inline-block px-4 py-2 bg-gradient-to-r from-blue-600 to-blue-700 text-white text-sm font-medium
+           rounded-xl shadow-md hover:shadow-lg transition-all duration-300 transform hover:-translate-y-0.5;
+}
+
+/* Responsive text sizes */
+@media (max-width: 640px) {
+    .section-title {
+        @apply text-2xl;
+    }
+}
+
+/* Mobile menu animation */
+#mobile-menu {
+    transition: all 0.3s ease-in-out;
+}
+
+#mobile-menu.hidden {
+    transform: translateY(-10px);
+    opacity: 0;
+}
+
+#mobile-menu:not(.hidden) {
+    transform: translateY(0);
+    opacity: 1;
+}
+
+/* Form inputs */
+.form-input {
+    @apply w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-300;
+}
+
+.form-select {
+    @apply w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-300 bg-white;
+}
+
+/* Hero section improvements */
+.hero-gradient {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+/* Card hover effects */
+.card-hover {
+    @apply transition-all duration-300 hover:shadow-2xl hover:-translate-y-1;
+}
+
+/* Animation utilities */
+.fade-in {
+    animation: fadeIn 0.6s ease-in-out;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Image optimization */
+img {
+    @apply transition-transform duration-300;
+}
+
+.car-card:hover img {
+    @apply scale-105;
+}
