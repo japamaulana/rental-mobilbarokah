@@ -25,6 +25,7 @@
         <div class="container-page flex h-16 items-center justify-between gap-4 md:h-20">
             <a href="{{ $home }}" class="text-xl font-bold leading-none tracking-tight md:text-2xl">
                 {{ $business['name'] }}
+                <span class="mt-1 block text-xs font-medium tracking-wide text-brand-200 md:text-sm">{{ $business['tagline'] }}</span>
             </a>
 
             <nav aria-label="Navigasi utama" class="hidden items-center gap-1 lg:flex">

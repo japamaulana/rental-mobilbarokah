@@ -1,10 +1,10 @@
-# DESIGN.md: Rental Mobil Barokah
+# DESIGN.md: Barokah Warna-Warni
 
 Versi 3 (2026-11-27). Pemilik memberi referensi desain website rental mobil lain dan memilih warna biru menggantikan hijau versi 1. Referensi dipakai sebagai arah gaya (warna, bentuk kartu, susunan section), bukan untuk ditiru: logo, foto, teks, dan klaimnya tidak diambil. Semua isi berasal dari data bisnis sendiri.
 
 ## Identitas
 
-- **Nama brand:** Rental Mobil Barokah. Sama persis di semua tempat.
+- **Nama brand:** Barokah Warna-Warni, dengan keterangan "Rental Mobil" di header dan footer. Mengikuti brosur resmi. Sama persis di semua tempat (diatur di `config/rental.php`).
 - **Pengguna:** warga Karawang dan sekitarnya yang butuh mobil harian, kebanyakan dari ponsel, memesan lewat WhatsApp.
 - **Kepribadian:** tenang dan bisa dipercaya, dengan satu warna hangat untuk aksi.
 - **Nada tulisan:** bahasa Indonesia sehari-hari, kalimat pendek, fakta dulu. Tanpa "terbaik", "terpercaya", "solusi".

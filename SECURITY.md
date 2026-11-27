@@ -1,7 +1,7 @@
 # Security Configuration Guide
 
 ## Overview
-This document outlines the security measures implemented in the Rental Mobil Barokah application.
+This document outlines the security measures implemented in the Barokah Warna-Warni (rental mobil) application.
 
 ## Implemented Security Measures
 

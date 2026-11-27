@@ -6,10 +6,13 @@
     <div class="container-page py-12 md:py-16">
         <div class="flex flex-col gap-8 border-b border-white/10 pb-10 md:flex-row md:items-center md:justify-between">
             <div class="max-w-md">
-                <p class="text-2xl font-bold tracking-tight">{{ $business['name'] }}</p>
+                <p class="text-2xl font-bold leading-tight tracking-tight">
+                    {{ $business['name'] }}
+                    <span class="block text-sm font-medium tracking-wide text-brand-200">{{ $business['tagline'] }}</span>
+                </p>
                 <p class="mt-3 text-brand-200">
                     Sewa mobil harian di Karawang sejak {{ $business['founded_year'] }}.
-                    Pesan lewat WhatsApp atau datang langsung ke tempat kami.
+                    Pesan lewat WhatsApp atau datang langsung ke kantor kami.
                 </p>
                 <ul class="mt-5 flex gap-2" aria-label="Media sosial">
                     <li>
@@ -33,8 +36,8 @@
                 <a href="https://wa.me/{{ $whatsappNumber }}" target="_blank" rel="noopener noreferrer" class="btn-light">
                     <i class="bi bi-whatsapp" aria-hidden="true"></i> Chat WhatsApp
                 </a>
-                <a href="tel:{{ $business['phone_tel'] }}" class="btn-outline-light">
-                    <i class="bi bi-telephone" aria-hidden="true"></i> Telepon {{ $business['phone_display'] }}
+                <a href="tel:{{ $business['office_phone_tel'] }}" class="btn-outline-light">
+                    <i class="bi bi-telephone" aria-hidden="true"></i> Telepon {{ $business['office_phone_display'] }}
                 </a>
             </div>
         </div>
@@ -66,7 +69,7 @@
             @endif
 
             <div>
-                <h2 class="text-sm font-semibold text-brand-200">Kunjungi kami</h2>
+                <h2 class="text-sm font-semibold text-brand-200">Alamat kantor</h2>
                 <a href="{{ $business['map']['link_url'] }}" target="_blank" rel="noopener noreferrer"
                     class="mt-3 flex items-start gap-3 py-1.5 hover:underline hover:underline-offset-4">
                     <i class="bi bi-geo-alt mt-0.5 text-brand-200" aria-hidden="true"></i>
@@ -84,8 +87,15 @@
                         </a>
                     </li>
                     <li>
-                        <a href="tel:{{ $business['phone_tel'] }}" class="flex items-center gap-3 py-1.5 hover:underline hover:underline-offset-4">
-                            <i class="bi bi-telephone text-brand-200" aria-hidden="true"></i> {{ $business['phone_display'] }}
+                        <a href="tel:{{ $business['office_phone_tel'] }}" class="flex items-center gap-3 py-1.5 hover:underline hover:underline-offset-4">
+                            <i class="bi bi-telephone text-brand-200" aria-hidden="true"></i> Telp./faks {{ $business['office_phone_display'] }}
+                        </a>
+                    </li>
+                    <li>
+                        {{-- <wbr> sebelum "@" supaya email hanya patah di sana, bukan di tengah kata --}}
+                        <a href="mailto:{{ $business['email'] }}" class="flex items-start gap-3 py-1.5 hover:underline hover:underline-offset-4">
+                            <i class="bi bi-envelope mt-0.5 text-brand-200" aria-hidden="true"></i>
+                            <span>{{ Str::before($business['email'], '@') }}<wbr>{{ '@' . Str::after($business['email'], '@') }}</span>
                         </a>
                     </li>
                 </ul>

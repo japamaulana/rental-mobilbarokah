@@ -81,6 +81,28 @@ class PublicCatalogTest extends TestCase
             ->assertSee('2 mobil siap disewa');
     }
 
+    public function test_terms_and_contact_follow_official_brochure(): void
+    {
+        $response = $this->get('/');
+
+        $response->assertOk()
+            ->assertSeeInOrder([
+                'KTP suami dan istri, atau orang tua',
+                'SIM (Surat Izin Mengemudi)',
+                'KK (Kartu Keluarga)',
+                'Surat nikah',
+                'Kartu identitas karyawan (ID card)',
+                'Tagihan telepon dan listrik',
+                'Bersedia difoto',
+                'Bersedia menaruh motor',
+                'Bersedia disurvei tempat tinggalnya',
+            ])
+            ->assertSee('Semua persyaratan wajib asli.')
+            ->assertSee('Jalan Ciherang No. 189, RT 001/RW 006, Desa Wadas')
+            ->assertSee('href="tel:+622678457550"', false)
+            ->assertSee('href="mailto:barokah.warnawarni@gmail.com"', false);
+    }
+
     public function test_availability_form_lists_fleet_and_targets_whatsapp(): void
     {
         Car::factory()->create(['name' => 'Innova', 'year' => 2015, 'transmission' => 'Matik', 'price_per_day' => 500000]);
@@ -97,8 +119,8 @@ class PublicCatalogTest extends TestCase
     {
         $car = Car::factory()->create(['name' => 'Xpander', 'year' => 2018]);
 
-        $this->get('/')->assertSee('<title>Rental Mobil Barokah: Sewa Mobil Harian di Karawang</title>', false);
-        $this->get(route('car.detail', $car))->assertSee('<title>Sewa Xpander 2018: Rental Mobil Barokah</title>', false);
+        $this->get('/')->assertSee('<title>Barokah Warna-Warni: Sewa Mobil Harian di Karawang</title>', false);
+        $this->get(route('car.detail', $car))->assertSee('<title>Sewa Xpander 2018: Barokah Warna-Warni</title>', false);
     }
 
     public function test_unknown_car_returns_404(): void

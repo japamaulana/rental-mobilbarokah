@@ -2,16 +2,37 @@
 
 return [
     // Satu sumber untuk data bisnis yang tampil di website, supaya nama dan alamat tidak berbeda antar bagian.
-    'name' => 'Rental Mobil Barokah',
+    // Nama, alamat, telepon, email, dan syarat mengikuti brosur resmi (diterima dari pemilik 2026-11-27).
+    'name' => 'Barokah Warna-Warni',
+    'tagline' => 'Rental Mobil',
     'founded_year' => 2010,
-    // Sama dengan pin Google Maps di bawah (dikonfirmasi pemilik 2026-11-27).
-    'address' => 'Jl. Ciherang No.189, Wadas, Telukjambe Timur, Karawang, Jawa Barat 41361',
+    // Sama dengan pin Google Maps di bawah.
+    'address' => 'Jalan Ciherang No. 189, RT 001/RW 006, Desa Wadas, Kec. Telukjambe Timur, Kab. Karawang 41361',
     'address_short' => 'Telukjambe Timur, Karawang',
 
-    // Nomor WhatsApp tujuan pemesanan, format internasional tanpa "+" (contoh: 628123456789)
+    // Nomor WhatsApp (ponsel) tujuan pemesanan, format internasional tanpa "+" (contoh: 628123456789)
     'whatsapp_number' => env('WHATSAPP_NUMBER', '628128892853'),
     'phone_display' => env('PHONE_DISPLAY', '0812-8892-853'),
-    'phone_tel' => env('PHONE_TEL', '+628128892853'),
+
+    // Telepon dan faks kantor
+    'office_phone_display' => '(0267) 8457550',
+    'office_phone_tel' => '+622678457550',
+
+    'email' => 'barokah.warnawarni@gmail.com',
+
+    // Syarat sewa sesuai brosur. Semua dokumen wajib asli.
+    'requirements' => [
+        'KTP suami dan istri, atau orang tua',
+        'SIM (Surat Izin Mengemudi)',
+        'KK (Kartu Keluarga)',
+        'Surat nikah',
+        'Kartu identitas karyawan (ID card)',
+        'Tagihan telepon dan listrik',
+        'Bersedia difoto',
+        'Bersedia menaruh motor',
+        'Bersedia disurvei tempat tinggalnya',
+    ],
+    'requirements_note' => 'Semua persyaratan wajib asli.',
 
     'social' => [
         'facebook' => 'https://www.facebook.com/muhammadjapa.maulana.5',

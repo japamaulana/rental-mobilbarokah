@@ -3,8 +3,8 @@
     $steps = [
         ['title' => 'Pilih mobil', 'body' => 'Lihat daftar armada di atas. Harga tertulis per hari, belum termasuk BBM.'],
         ['title' => 'Tanya lewat WhatsApp', 'body' => 'Sebutkan mobil dan tanggal sewa. Kami balas dengan ketersediaan unitnya.'],
-        ['title' => 'Siapkan dokumen', 'body' => 'KTP, ID card, dan SIM A yang masih berlaku, serta satu motor sebagai jaminan.'],
-        ['title' => 'Ambil atau diantar', 'body' => 'Ambil mobil di tempat kami, atau minta diantar ke stasiun, bandara, dan acara pernikahan.'],
+        ['title' => 'Lengkapi persyaratan', 'body' => 'Siapkan dokumen asli (KTP, SIM, KK, surat nikah, dan lainnya), bersedia difoto, dan tempat tinggal Anda disurvei.'],
+        ['title' => 'Ambil atau diantar', 'body' => 'Ambil mobil di kantor kami, atau minta diantar ke stasiun, bandara, dan acara pernikahan.'],
     ];
 @endphp
 

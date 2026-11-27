@@ -1,4 +1,4 @@
-# Rental Mobil Barokah
+# Barokah Warna-Warni (Rental Mobil)
 
 Website katalog rental mobil berbasis Laravel 12 dan PostgreSQL. Pengunjung bisa melihat dan mencari mobil, membaca serta menulis ulasan, lalu memesan lewat WhatsApp. Admin mengelola mobil dan memoderasi ulasan dari panel admin.
 
