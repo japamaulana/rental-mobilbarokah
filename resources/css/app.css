@@ -1,136 +1,152 @@
 @import "tailwindcss";
 
+/* Token dari DESIGN.md (versi 3). Kontras dicek dengan antislop-human/contrast-check.py */
 @theme {
-    --font-sans: "Instrument Sans", ui-sans-serif, system-ui, sans-serif,
-        "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol",
-        "Noto Color Emoji";
+    --font-sans: "Outfit", ui-sans-serif, system-ui, sans-serif;
+    --font-display: "Outfit", ui-sans-serif, system-ui, sans-serif;
+
+    --color-brand-950: #0e3346;
+    --color-brand-900: #123f56;
+    --color-brand-800: #17506b;
+    --color-brand-700: #1d6383;
+    --color-brand-200: #b9d9ea;
+    --color-brand-100: #dcebf3;
+    --color-brand-50: #eef5f9;
+    --color-accent-700: #9a3412;
+    --color-accent-600: #c2410c;
+    --color-accent-50: #fff1e8;
+    --color-ink: #122b38;
+    --color-muted: #4b6372;
+    --color-paper: #f6f9fb;
+    --color-line: #d6e2e9;
+    --color-field: #6f8794;
 }
 
-/* Smooth scroll */
-html {
-    scroll-behavior: smooth;
-}
+@layer base {
+    html {
+        scroll-behavior: smooth;
+        scroll-padding-top: 5rem;
+    }
 
-/* Custom scrollbar */
-::-webkit-scrollbar {
-    width: 8px;
-}
-::-webkit-scrollbar-track {
-    background: #f1f1f1;
-}
-::-webkit-scrollbar-thumb {
-    background: #c1c1c1;
-    border-radius: 4px;
-}
-::-webkit-scrollbar-thumb:hover {
-    background: #a1a1a1;
-}
+    body {
+        @apply bg-paper font-sans text-ink antialiased;
+    }
 
-/* Navbar link */
-.nav-link {
-    @apply text-gray-700 hover:text-blue-600 transition duration-300;
-}
+    /* Ruang untuk bilah WhatsApp tetap di ponsel, supaya tidak menutupi konten */
+    body.has-mobile-bar {
+        padding-bottom: 4.5rem;
+    }
+    @media (min-width: 768px) {
+        body.has-mobile-bar {
+            padding-bottom: 0;
+        }
+    }
 
-/* Section title */
-.section-title {
-    @apply text-3xl md:text-4xl font-bold mb-10 text-center text-gray-800;
-}
+    h1, h2, h3 {
+        @apply font-display font-semibold;
+        letter-spacing: -0.01em;
+        text-wrap: balance;
+    }
 
-/* Buttons */
-.btn-primary {
-    @apply px-6 py-3 bg-gradient-to-r from-blue-600 to-blue-700 text-white font-semibold rounded-xl shadow-lg hover:shadow-xl hover:from-blue-700 hover:to-blue-800 transition-all duration-300 transform hover:-translate-y-0.5;
-}
-.btn-secondary {
-    @apply mt-4 inline-block px-4 py-2 bg-gray-600 text-white rounded-xl hover:bg-gray-700 transition-all duration-300;
-}
+    a[href], button:not(:disabled), summary, select, label[for],
+    input[type="checkbox"], input[type="radio"], [role="button"] {
+        cursor: pointer;
+    }
+    button:disabled, [aria-disabled="true"] {
+        cursor: not-allowed;
+    }
 
-/* Card Mobil Modern */
-.car-card {
-    @apply bg-white rounded-2xl shadow-lg overflow-hidden
-           transition-all duration-300 transform hover:-translate-y-2 hover:shadow-2xl border border-gray-100;
-}
-.car-img {
-    @apply w-full h-48 md:h-56 flex items-center justify-center bg-gradient-to-br from-gray-50 to-gray-100;
-}
-.car-content {
-    @apply p-5 md:p-6;
-}
-.car-title {
-    @apply text-lg md:text-xl font-bold text-gray-800 mb-2;
-}
-.car-price {
-    @apply text-base md:text-lg font-bold text-blue-600;
-}
-.car-desc {
-    @apply text-sm text-gray-500 mb-3 leading-relaxed;
-}
-.car-btn {
-    @apply inline-block px-4 py-2 bg-gradient-to-r from-blue-600 to-blue-700 text-white text-sm font-medium
-           rounded-xl shadow-md hover:shadow-lg transition-all duration-300 transform hover:-translate-y-0.5;
-}
+    :focus-visible {
+        outline: 3px solid var(--color-ink);
+        outline-offset: 2px;
+    }
+    .on-dark :focus-visible {
+        outline-color: #ffffff;
+    }
 
-/* Responsive text sizes */
-@media (max-width: 640px) {
-    .section-title {
-        @apply text-2xl;
+    @media (prefers-reduced-motion: reduce) {
+        html {
+            scroll-behavior: auto;
+        }
+        *, *::before, *::after {
+            transition-duration: 0.01ms !important;
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+        }
     }
 }
 
-/* Mobile menu animation */
-#mobile-menu {
-    transition: all 0.3s ease-in-out;
+/* Gradien hanya di hero: titik fokus halaman, dan menyambung ke kartu "Cek mobil kosong" yang menumpuk di atasnya.
+   Teks putih di ujung terang (#1d6383) tetap 6,6:1. Permukaan biru lain memakai warna polos (surface-dark). */
+@utility surface-hero {
+    background-image: linear-gradient(180deg, var(--color-brand-950) 0%, var(--color-brand-700) 100%);
+    color: #ffffff;
+}
+@utility surface-dark {
+    background-color: var(--color-brand-950);
+    color: #ffffff;
 }
 
-#mobile-menu.hidden {
-    transform: translateY(-10px);
-    opacity: 0;
+@utility container-page {
+    @apply mx-auto w-full max-w-6xl px-4 md:px-6;
 }
 
-#mobile-menu:not(.hidden) {
-    transform: translateY(0);
-    opacity: 1;
+@utility section-heading {
+    @apply text-3xl text-ink md:text-4xl;
 }
 
-/* Form inputs */
-.form-input {
-    @apply w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-300;
+@utility btn {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-5 text-center font-semibold transition-colors;
+}
+/* Aksen jingga hanya untuk satu aksi utama per layar. Aksi lain memakai btn-brand atau tombol garis. */
+@utility btn-primary {
+    @apply btn bg-accent-600 text-white hover:bg-accent-700 active:bg-ink;
+}
+@utility btn-brand {
+    @apply btn bg-brand-700 text-white hover:bg-brand-800 active:bg-brand-950;
+}
+@utility btn-light {
+    @apply btn bg-white text-brand-950 hover:bg-brand-50 active:bg-brand-100;
+}
+@utility btn-outline {
+    @apply btn border-2 border-ink text-ink hover:bg-ink hover:text-white active:bg-brand-950;
+}
+@utility btn-outline-light {
+    @apply btn border-2 border-white text-white hover:bg-white hover:text-brand-950 active:bg-brand-100;
+}
+@utility btn-quiet {
+    @apply btn text-muted underline-offset-4 hover:text-ink hover:underline;
 }
 
-.form-select {
-    @apply w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-300 bg-white;
+@utility link {
+    @apply font-semibold text-brand-700 underline underline-offset-4 hover:text-brand-950;
 }
 
-/* Hero section improvements */
-.hero-gradient {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+@utility chip {
+    @apply inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-medium;
 }
 
-/* Card hover effects */
-.card-hover {
-    @apply transition-all duration-300 hover:shadow-2xl hover:-translate-y-1;
+@utility field-label {
+    @apply mb-1.5 block text-sm font-semibold text-ink;
+}
+@utility field {
+    @apply min-h-12 w-full rounded-xl border border-field bg-brand-50 px-3.5 text-ink placeholder:text-muted;
 }
 
-/* Animation utilities */
-.fade-in {
-    animation: fadeIn 0.6s ease-in-out;
+.field:focus-visible {
+    border-color: var(--color-ink);
+    background-color: #ffffff;
+}
+textarea.field {
+    padding-block: 0.75rem;
 }
 
-@keyframes fadeIn {
-    from {
-        opacity: 0;
-        transform: translateY(20px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
+/* Rating: radio asli (Tab masuk grup, panah memilih), bintang terisi sampai pilihan */
+.rating input:checked + label,
+.rating label:has(~ input:checked) {
+    color: var(--color-brand-700);
 }
-
-/* Image optimization */
-img {
-    @apply transition-transform duration-300;
-}
-
-.car-card:hover img {
-    @apply scale-105;
+.rating input:focus-visible + label {
+    outline: 3px solid var(--color-ink);
+    outline-offset: 2px;
 }

@@ -2,9 +2,9 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Seeder;
-use App\Models\Review;
 use App\Models\Car;
+use App\Models\Review;
+use Illuminate\Database\Seeder;
 
 class ReviewSeeder extends Seeder
 {
@@ -61,8 +61,12 @@ class ReviewSeeder extends Seeder
             ],
         ];
 
+        $carIds = Car::pluck('id')->all();
+
         foreach ($reviews as $review) {
-            Review::create($review);
+            if (in_array($review['car_id'], $carIds, true)) {
+                Review::create($review + ['approved' => true]);
+            }
         }
     }
 }

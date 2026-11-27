@@ -1,9 +1,9 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "laravel/laravel",
+    "name": "japamaulana/rental-mobil-barokah",
     "type": "project",
-    "description": "The skeleton application for the Laravel framework.",
-    "keywords": ["laravel", "framework"],
+    "description": "Website katalog rental mobil Barokah dengan panel admin.",
+    "keywords": ["laravel", "rental-mobil"],
     "license": "MIT",
     "require": {
         "php": "^8.2",

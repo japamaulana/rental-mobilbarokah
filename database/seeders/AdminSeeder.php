@@ -2,24 +2,31 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
-use Illuminate\Database\Seeder;
 use App\Models\Admin;
-use Illuminate\Support\Facades\Hash;
+use Illuminate\Database\Seeder;
+use RuntimeException;
 
 class AdminSeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     */
     public function run(): void
     {
-        // Only create admin if none exists
-        if (Admin::count() === 0) {
-            Admin::create([
-                'username' => env('ADMIN_USERNAME', 'admin'),
-                'password' => Hash::make(env('ADMIN_PASSWORD', 'admin123')),
-            ]);
+        if (Admin::exists()) {
+            return;
         }
+
+        $username = env('ADMIN_USERNAME', 'admin');
+        $password = (string) env('ADMIN_PASSWORD', '');
+
+        if (strlen($password) < 12) {
+            throw new RuntimeException(
+                'Set ADMIN_PASSWORD di .env (minimal 12 karakter) sebelum menjalankan AdminSeeder.'
+            );
+        }
+
+        // Model meng-hash password lewat cast "hashed".
+        Admin::create([
+            'username' => $username,
+            'password' => $password,
+        ]);
     }
 }

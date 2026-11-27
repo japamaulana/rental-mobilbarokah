@@ -5,41 +5,50 @@ This document outlines the security measures implemented in the Rental Mobil Bar
 
 ## Implemented Security Measures
 
+Setiap poin di bawah ini dicek oleh feature test di `tests/Feature`.
+
 ### 1. Rate Limiting
-- **API Requests**: 60 requests per minute
-- **Web Requests**: 120 requests per minute
-- **Review Submissions**: 5 requests per minute
-- **Search Requests**: 30 requests per minute
-- **Admin Login**: 5 attempts per minute
+Didefinisikan di `AppServiceProvider` dan diatur lewat `config/security.php`:
+- **Admin login (POST)**: 5 percobaan per menit per kombinasi username+IP, dan 20 per menit per IP. Membuka halaman login tidak mengurangi kuota.
+- **Review**: 5 kiriman per menit per IP.
+- **Pencarian AJAX**: 30 permintaan per menit per IP.
+
+Belum ada rate limit global untuk seluruh halaman web.
 
 ### 2. Input Validation & Sanitization
-- All inputs are sanitized to remove HTML tags and dangerous characters
-- Numeric validation for IDs, prices, and years
-- String validation for text inputs
-- Allowlist validation for transmission types
-- Maximum length limits for text inputs
+- Semua form divalidasi di controller: transmisi dari allowlist, tahun 1980 sampai tahun depan, harga 1 sampai 100 juta, panjang teks maksimal.
+- Nama dan komentar review dibersihkan dengan `strip_tags`. Nama boleh berisi huruf Unicode, spasi, titik, tanda hubung, dan apostrof.
+- Middleware `sanitize` (strip tag + karakter kontrol) hanya dipasang di route admin yang sudah login, dan tidak dipasang di route login supaya password tidak berubah.
+- Filter katalog yang tidak valid diabaikan, dan karakter wildcard `%`/`_` di kolom pencarian di-escape.
+- Semua output Blade memakai `{{ }}` (ter-escape). JavaScript pencarian meng-escape data sebelum memasukkannya ke `innerHTML`.
 
 ### 3. Security Headers
-- **X-Frame-Options**: SAMEORIGIN (prevents clickjacking)
-- **X-Content-Type-Options**: nosniff (prevents MIME type sniffing)
-- **X-XSS-Protection**: 1; mode=block (enables XSS protection)
-- **Strict-Transport-Security**: max-age=31536000 (HTTPS only)
-- **Referrer-Policy**: strict-origin-when-cross-origin
-- **Content-Security-Policy**: Controls resource loading
-- **Permissions-Policy**: Controls browser features
+Middleware `SecurityHeaders` aktif untuk semua route web:
+- `X-Frame-Options: SAMEORIGIN` dan `frame-ancestors 'self'`
+- `X-Content-Type-Options: nosniff`
+- `Referrer-Policy: strict-origin-when-cross-origin`
+- `Permissions-Policy: geolocation=(), microphone=(), camera=()`
+- `Strict-Transport-Security` (hanya untuk request HTTPS)
+- `Content-Security-Policy`: script, style, dan font hanya dari origin sendiri (tanpa `unsafe-inline`/`unsafe-eval`, tanpa CDN, karena font Barlow dan Bootstrap Icons di-bundle Vite), iframe hanya dari Google Maps. Saat `npm run dev` aktif, origin Vite dev server dan style inline dari Vite otomatis diizinkan.
+
+Karena CSP memblokir JavaScript inline, jangan memakai atribut seperti `onclick`/`onsubmit`. Untuk konfirmasi form, gunakan `data-confirm="..."` (ditangani `resources/js/admin.js`).
 
 ### 4. Route Protection
-- All routes with IDs require numeric validation (regex pattern)
-- Admin routes protected with authentication middleware
-- CSRF protection enabled for all state-changing operations
-- Input sanitization middleware applied to all routes
+- Parameter ID memakai route model binding dengan `whereNumber`, dan ID yang tidak ada menghasilkan 404.
+- Semua route `/admin/*`, termasuk logout, dilindungi middleware `admin` (guard `admin`).
+- Proteksi CSRF aktif untuk semua request yang mengubah data.
 
-### 5. Database Security
-- Parameterized queries (Laravel ORM)
-- No raw SQL queries
-- Input validation before database operations
+### 5. Content Moderation
+Review baru disimpan dengan `approved = false` dan tidak tampil sampai admin menyetujuinya di **Admin → Review**.
 
-### 6. Environment Configuration
+### 6. Admin Credentials
+`AdminSeeder` menolak berjalan kalau `ADMIN_PASSWORD` kosong atau kurang dari 12 karakter. Tidak ada password default.
+
+### 7. Database Security
+- Query memakai Eloquent/Query Builder (parameterized).
+- Tidak ada raw SQL yang menerima input pengguna.
+
+### 8. Environment Configuration
 - Debug mode disabled in production
 - Environment variables stored securely
 - Sensitive data excluded from version control
@@ -49,7 +58,8 @@ This document outlines the security measures implemented in the Rental Mobil Bar
 ### Before Deployment:
 - [ ] Set `APP_DEBUG=false` in production environment
 - [ ] Set strong `APP_KEY` using `php artisan key:generate`
-- [ ] Set strong admin credentials in environment variables
+- [ ] Set `ADMIN_PASSWORD` (min. 12 karakter) sebelum `php artisan db:seed`
+- [ ] Jalankan `composer audit` dan `npm audit`
 - [ ] Configure proper file permissions
 - [ ] Enable HTTPS
 - [ ] Configure firewall rules

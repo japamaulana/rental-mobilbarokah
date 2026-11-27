@@ -1,40 +1,36 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\AdminLoginController;
-use App\Http\Controllers\AdminDashboardController;
 use App\Http\Controllers\AdminCarController;
+use App\Http\Controllers\AdminDashboardController;
+use App\Http\Controllers\AdminLoginController;
+use App\Http\Controllers\AdminReviewController;
+use Illuminate\Support\Facades\Route;
 
-// Admin Login Routes (Public but hidden)
+// Login tidak memakai middleware "sanitize": strip_tags akan mengubah password yang mengandung "<".
 Route::get('/secret-admin-login', [AdminLoginController::class, 'showLoginForm'])
-    ->middleware('throttle:5,1') // 5 login attempts per minute
-    ->middleware('sanitize')
     ->name('admin.login');
 Route::post('/secret-admin-login', [AdminLoginController::class, 'login'])
-    ->middleware('throttle:5,1') // 5 login attempts per minute
-    ->middleware('sanitize')
+    ->middleware('throttle:admin-login')
     ->name('admin.login.submit');
-Route::post('/admin/logout', [AdminLoginController::class, 'logout'])
-    ->middleware('sanitize')
-    ->name('admin.logout');
 
-// Admin Protected Routes
-Route::middleware(['admin', 'sanitize'])->group(function () {
-    Route::get('/admin/dashboard', [AdminDashboardController::class, 'index'])->name('admin.dashboard');
+Route::middleware(['admin', 'sanitize'])->prefix('admin')->name('admin.')->group(function () {
+    Route::post('/logout', [AdminLoginController::class, 'logout'])->name('logout');
 
-    // Car CRUD Routes
-    Route::prefix('/admin/cars')->group(function () {
-        Route::get('/', [AdminCarController::class, 'index'])->name('admin.cars.index');
-        Route::get('/create', [AdminCarController::class, 'create'])->name('admin.cars.create');
-        Route::post('/', [AdminCarController::class, 'store'])->name('admin.cars.store');
-        Route::get('/{id}/edit', [AdminCarController::class, 'edit'])
-            ->where('id', '[0-9]+')
-            ->name('admin.cars.edit');
-        Route::put('/{id}', [AdminCarController::class, 'update'])
-            ->where('id', '[0-9]+')
-            ->name('admin.cars.update');
-        Route::delete('/{id}', [AdminCarController::class, 'destroy'])
-            ->where('id', '[0-9]+')
-            ->name('admin.cars.destroy');
+    Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
+
+    Route::prefix('cars')->name('cars.')->whereNumber('car')->group(function () {
+        Route::get('/', [AdminCarController::class, 'index'])->name('index');
+        Route::get('/create', [AdminCarController::class, 'create'])->name('create');
+        Route::post('/', [AdminCarController::class, 'store'])->name('store');
+        Route::get('/{car}/edit', [AdminCarController::class, 'edit'])->name('edit');
+        Route::put('/{car}', [AdminCarController::class, 'update'])->name('update');
+        Route::delete('/{car}', [AdminCarController::class, 'destroy'])->name('destroy');
+    });
+
+    Route::prefix('reviews')->name('reviews.')->whereNumber('review')->group(function () {
+        Route::get('/', [AdminReviewController::class, 'index'])->name('index');
+        Route::patch('/{review}/approve', [AdminReviewController::class, 'approve'])->name('approve');
+        Route::patch('/{review}/unapprove', [AdminReviewController::class, 'unapprove'])->name('unapprove');
+        Route::delete('/{review}', [AdminReviewController::class, 'destroy'])->name('destroy');
     });
 });

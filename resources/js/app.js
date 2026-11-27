@@ -1,245 +1,305 @@
-import './bootstrap';
+import '@fontsource/outfit/400.css';
+import '@fontsource/outfit/500.css';
+import '@fontsource/outfit/600.css';
+import '@fontsource/outfit/700.css';
+import 'bootstrap-icons/font/bootstrap-icons.css';
 
-import AOS from "aos";
-import "aos/dist/aos.css";
+// ---------------------------------------------------------------------------
+// Menu mobile
+// ---------------------------------------------------------------------------
+const menuButton = document.getElementById('mobile-menu-btn');
+const menu = document.getElementById('mobile-menu');
+const menuIcon = document.getElementById('mobile-menu-icon');
 
-// Navbar scroll effect
-const navbar = document.querySelector('nav');
-if (navbar) {
-    window.addEventListener('scroll', () => {
-        if (window.scrollY > 50) {
-            navbar.classList.add('shadow-lg');
-            navbar.classList.remove('shadow-sm');
-        } else {
-            navbar.classList.remove('shadow-lg');
-            navbar.classList.add('shadow-sm');
+function setMenu(open) {
+    if (!menuButton || !menu) return;
+    menu.hidden = !open;
+    menuButton.setAttribute('aria-expanded', String(open));
+    const label = document.getElementById('mobile-menu-label');
+    if (label) label.textContent = open ? 'Tutup' : 'Menu';
+    menuIcon?.classList.toggle('bi-list', !open);
+    menuIcon?.classList.toggle('bi-x-lg', open);
+}
+
+// ---------------------------------------------------------------------------
+// Filter harga & tahun: dilipat di ponsel, selalu terbuka di layar lebar (judul lipatannya disembunyikan).
+// ---------------------------------------------------------------------------
+const filterMore = document.getElementById('filter-more');
+
+if (filterMore) {
+    const wide = window.matchMedia('(min-width: 768px)');
+    const summary = filterMore.querySelector('summary');
+    const applyWidth = () => {
+        if (wide.matches) filterMore.open = true;
+        summary.hidden = wide.matches;
+    };
+    applyWidth();
+    wide.addEventListener('change', applyWidth);
+}
+
+// ---------------------------------------------------------------------------
+// Bilah pesan di ponsel: disembunyikan selama tombol pesan di hero masih terlihat.
+// Tanpa JavaScript atau IntersectionObserver, bilah tetap tampil seperti biasa.
+// ---------------------------------------------------------------------------
+const mobileBar = document.getElementById('mobile-bar');
+const revealAfter = mobileBar?.dataset.revealAfter ? document.getElementById(mobileBar.dataset.revealAfter) : null;
+
+if (mobileBar && revealAfter && 'IntersectionObserver' in window) {
+    const setBar = (visible) => {
+        mobileBar.classList.toggle('translate-y-full', !visible);
+        mobileBar.inert = !visible;
+        mobileBar.setAttribute('aria-hidden', String(!visible));
+    };
+    new IntersectionObserver(([entry]) => {
+        // Muncul hanya setelah tombol hero lewat ke atas, bukan saat halaman baru dibuka.
+        setBar(!entry.isIntersecting && entry.boundingClientRect.top < 0);
+    }).observe(revealAfter);
+}
+
+if (menuButton && menu) {
+    menuButton.addEventListener('click', () => setMenu(menu.hidden));
+    menu.addEventListener('click', (e) => {
+        if (e.target.closest('a')) setMenu(false);
+    });
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !menu.hidden) {
+            setMenu(false);
+            menuButton.focus();
         }
+    });
+    document.addEventListener('click', (e) => {
+        if (!menu.hidden && !menu.contains(e.target) && !menuButton.contains(e.target)) setMenu(false);
     });
 }
 
-// Smooth scroll
-document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-    anchor.addEventListener("click", function (e) {
-        e.preventDefault();
-        const target = document.querySelector(this.getAttribute("href"));
-        if (target) {
-            target.scrollIntoView({
-                behavior: "smooth"
-            });
-            // Close mobile menu if open
-            const mobileMenu = document.getElementById("mobile-menu");
-            if (mobileMenu && !mobileMenu.classList.contains("hidden")) {
-                mobileMenu.classList.add("hidden");
-                const menuIcon = document.getElementById("mobile-menu-icon");
-                if (menuIcon) {
-                    menuIcon.classList.remove("bi-x");
-                    menuIcon.classList.add("bi-list");
-                }
-            }
-        }
-    });
-});
-
-// AJAX Search functionality
+// ---------------------------------------------------------------------------
+// Pencarian armada tanpa reload. Tanpa JavaScript, form tetap bekerja sebagai GET biasa.
+// ---------------------------------------------------------------------------
 const searchForm = document.getElementById('search-form');
 const carsGrid = document.getElementById('cars-grid');
+const pagination = document.getElementById('cars-pagination');
+const statusText = document.getElementById('search-status');
 const loading = document.getElementById('loading');
 const noResults = document.getElementById('no-results');
-const resetButton = document.getElementById('reset-button');
+const errorBox = document.getElementById('search-error');
+const errorDetail = document.getElementById('search-error-detail');
+const retryButton = document.getElementById('search-retry');
+const whatsappNumber = carsGrid?.dataset.whatsapp ?? '';
+
+let lastPage = 1;
+let activeRequest = null;
+
+const show = (el, display = 'block') => { if (el) { el.classList.remove('hidden'); el.classList.add(display); } };
+const hide = (el, display = 'block') => { if (el) { el.classList.add('hidden'); el.classList.remove(display); } };
+
+function filterParams(page = 1) {
+    const params = new URLSearchParams(new FormData(searchForm));
+    for (const [key, value] of [...params.entries()]) {
+        if (value === '') params.delete(key);
+    }
+    if (page > 1) params.set('page', String(page));
+    return params;
+}
+
+async function performSearch(page = 1) {
+    if (!searchForm || !carsGrid) return;
+
+    lastPage = page;
+    activeRequest?.abort();
+    activeRequest = new AbortController();
+
+    const params = filterParams(page);
+    const hasFilter = [...params.keys()].some((k) => k !== 'page');
+
+    show(loading, 'flex');
+    hide(errorBox);
+    hide(noResults);
+    carsGrid.setAttribute('aria-busy', 'true');
+
+    try {
+        const response = await fetch(`/search?${params}`, {
+            headers: { Accept: 'application/json' },
+            signal: activeRequest.signal,
+        });
+
+        if (!response.ok) {
+            throw new Error(response.status === 429
+                ? 'Terlalu banyak pencarian dalam satu menit. Tunggu sebentar, lalu coba lagi.'
+                : 'Server sedang bermasalah. Coba lagi beberapa saat lagi.');
+        }
+
+        const data = await response.json();
+        carsGrid.innerHTML = data.cars.map(createCarCard).join('');
+        renderPagination(data.current_page, data.last_page);
+
+        if (statusText) {
+            statusText.textContent = `${data.count} mobil${hasFilter ? ' cocok dengan filter' : ''}`;
+        }
+        if (data.cars.length === 0) show(noResults);
+
+        // URL ikut berubah supaya hasil filter bisa dibagikan dan tombol Back bekerja.
+        history.replaceState(null, '', `${location.pathname}${params.size ? `?${params}` : ''}#armada`);
+    } catch (error) {
+        if (error.name === 'AbortError') return;
+        if (errorDetail) {
+            errorDetail.textContent = error instanceof TypeError
+                ? 'Periksa koneksi internet, lalu coba lagi.'
+                : error.message;
+        }
+        show(errorBox);
+    } finally {
+        hide(loading, 'flex');
+        carsGrid.removeAttribute('aria-busy');
+    }
+}
+
+function renderPagination(current, last) {
+    if (!pagination) return;
+    if (last <= 1) {
+        pagination.innerHTML = '';
+        return;
+    }
+
+    const button = (label, page, disabled) => `
+        <button type="button" data-page="${page}" ${disabled ? 'disabled' : ''}
+            class="btn-outline disabled:border-line disabled:text-muted disabled:hover:bg-transparent">
+            ${label}
+        </button>`;
+
+    pagination.innerHTML = `
+        <nav class="flex items-center justify-center gap-4" aria-label="Halaman armada">
+            ${button('Sebelumnya', current - 1, current <= 1)}
+            <span class="text-muted">Halaman ${current} dari ${last}</span>
+            ${button('Berikutnya', current + 1, current >= last)}
+        </nav>`;
+}
 
 if (searchForm) {
-    searchForm.addEventListener('submit', function(e) {
+    searchForm.addEventListener('submit', (e) => {
         e.preventDefault();
         performSearch();
     });
 
-    // Auto-search on input change (debounced)
-    let searchTimeout;
-    const searchInputs = searchForm.querySelectorAll('input, select');
-    searchInputs.forEach(input => {
-        input.addEventListener('input', function() {
-            clearTimeout(searchTimeout);
-            searchTimeout = setTimeout(() => {
-                performSearch();
-            }, 500);
-        });
+    let debounce;
+    searchForm.addEventListener('input', () => {
+        clearTimeout(debounce);
+        debounce = setTimeout(() => performSearch(), 500);
     });
 
-    // Reset button
-    if (resetButton) {
-        resetButton.addEventListener('click', function() {
-            searchForm.reset();
-            performSearch();
-        });
-    }
+    const resetFilters = (e) => {
+        e.preventDefault();
+        searchForm.reset();
+        searchForm.querySelectorAll('input').forEach((input) => { input.value = ''; });
+        searchForm.querySelector('select').value = '';
+        performSearch();
+    };
+    document.getElementById('reset-button')?.addEventListener('click', resetFilters);
+    noResults?.addEventListener('click', (e) => {
+        if (e.target.closest('[data-reset-filter]')) resetFilters(e);
+    });
+
+    retryButton?.addEventListener('click', () => performSearch(lastPage));
+
+    pagination?.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-page]');
+        if (btn && !btn.disabled) {
+            performSearch(Number(btn.dataset.page));
+            document.getElementById('armada')?.scrollIntoView();
+        }
+    });
 }
 
-function performSearch() {
-    if (!searchForm) return;
-
-    const formData = new FormData(searchForm);
-    const params = new URLSearchParams(formData);
-
-    // Show loading
-    if (loading) loading.classList.remove('hidden');
-    if (noResults) noResults.classList.add('hidden');
-
-    fetch(`/search?${params.toString()}`)
-        .then(response => response.json())
-        .then(data => {
-            // Hide loading
-            if (loading) loading.classList.add('hidden');
-
-            // Update cars grid
-            if (carsGrid) {
-                if (data.cars.length > 0) {
-                    carsGrid.innerHTML = data.cars.map(car => createCarCard(car)).join('');
-                    if (noResults) noResults.classList.add('hidden');
-
-                    // Reinitialize AOS for new elements
-                    AOS.refresh();
-                } else {
-                    carsGrid.innerHTML = '';
-                    if (noResults) noResults.classList.remove('hidden');
-                }
-            }
-        })
-        .catch(error => {
-            console.error('Search error:', error);
-            if (loading) loading.classList.add('hidden');
-        });
+// Semua data dari server di-escape sebelum masuk ke innerHTML.
+function escapeHtml(value) {
+    return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
 }
 
+const rupiah = (n) => Number(n).toLocaleString('id-ID');
+
+// Harus sama dengan resources/views/partials/car-card.blade.php
 function createCarCard(car) {
-    const imageUrl = car.image_url ? car.image_url : '';
-    const imageHtml = imageUrl
-        ? `<img src="${imageUrl}" alt="${car.name}" class="h-full object-contain transition-transform duration-300 hover:scale-110">`
-        : `<div class="h-full flex items-center justify-center text-gray-400">
-                <i class="bi bi-image text-4xl md:text-5xl"></i>
-           </div>`;
+    const name = escapeHtml(car.name);
+    const year = escapeHtml(car.year);
+    const detail = escapeHtml(car.detail_url);
+    const wa = `https://wa.me/${encodeURIComponent(whatsappNumber)}?text=${encodeURIComponent(`Halo, saya mau sewa ${car.name} (${car.year}). Apakah tersedia?`)}`;
+    const image = car.image_url
+        ? `<img src="${escapeHtml(car.image_url)}" alt="" width="640" height="480" loading="lazy" decoding="async" class="size-full object-cover">`
+        : `<span class="flex size-full items-center justify-center text-5xl text-field"><i class="bi bi-car-front" aria-hidden="true"></i></span>`;
 
     return `
-        <div class="car-card" data-aos="zoom-in" data-aos-duration="800">
-            <div class="car-img flex items-center justify-center p-4">
-                ${imageHtml}
-            </div>
-            <div class="car-content">
-                <h5 class="car-title">${car.name} (${car.year})</h5>
-                <div class="flex items-center justify-center text-gray-600 text-sm mb-3">
-                    <i class="bi bi-gear text-blue-500 mr-2"></i>
-                    ${car.transmission}
-                </div>
-                <p class="car-price mb-4">
-                    Rp ${number_format(car.price_per_day, 0, ',', '.')}/hari
-                </p>
-                <div class="flex gap-3 w-full">
-                    <a href="/car/${car.id}"
-                        class="flex-1 text-center bg-blue-600 text-white font-semibold py-3 rounded-xl hover:bg-blue-700 transition-all duration-300 shadow-md hover:shadow-lg">
-                        Detail
-                    </a>
-                    <a href="https://wa.me/628128892853?text=Halo%20saya%20ingin%20sewa%20${encodeURIComponent(car.name)}"
-                        target="_blank"
-                        class="flex-1 text-center bg-green-500 text-white font-semibold py-3 rounded-xl hover:bg-green-600 transition-all duration-300 shadow-md hover:shadow-lg">
-                        Sewa
-                    </a>
+        <article class="flex flex-col rounded-3xl bg-white p-3 ring-1 ring-line transition-shadow hover:ring-brand-200">
+            <a href="${detail}" class="block aspect-[4/3] overflow-hidden rounded-2xl bg-brand-50" tabindex="-1" aria-hidden="true">${image}</a>
+            <div class="flex flex-1 flex-col px-2 pb-2 pt-4">
+                <h3 class="text-2xl">
+                    <a href="${detail}" class="hover:text-brand-700 hover:underline hover:underline-offset-4">${name}</a>
+                </h3>
+                <ul class="mb-4 mt-2 flex flex-wrap gap-2" aria-label="Spesifikasi">
+                    <li class="chip bg-brand-50 text-brand-700">${escapeHtml(car.transmission)}</li>
+                    <li class="chip bg-brand-50 text-brand-700">Tahun ${year}</li>
+                </ul>
+                <div class="mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
+                    <p>
+                        <span class="text-2xl font-bold">Rp ${rupiah(car.price_per_day)}</span>
+                        <span class="text-sm text-muted">/hari</span>
+                    </p>
+                    <div class="flex items-center gap-1">
+                        <a href="${detail}" class="btn-quiet px-3">Detail<span class="sr-only"> ${name} ${year}</span></a>
+                        <a href="${wa}" target="_blank" rel="noopener noreferrer" class="btn-brand">
+                            <i class="bi bi-whatsapp" aria-hidden="true"></i> Pesan<span class="sr-only"> ${name} ${year}</span>
+                        </a>
+                    </div>
                 </div>
             </div>
-        </div>
-    `;
+        </article>`;
 }
 
-// Helper function for number formatting (similar to PHP's number_format)
-function number_format(number, decimals, dec_point, thousands_sep) {
-    const str = number.toFixed(decimals);
-    const parts = str.split('.');
-    parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, thousands_sep);
-    return parts.join(dec_point);
-}
+// ---------------------------------------------------------------------------
+// Form "Cek mobil kosong": tidak ada sistem booking, jadi isian dirangkai menjadi pesan WhatsApp.
+// ---------------------------------------------------------------------------
+const bookingForm = document.getElementById('booking-form');
 
-// Mobile menu toggle
-const mobileMenuBtn = document.getElementById("mobile-menu-btn");
-const mobileMenu = document.getElementById("mobile-menu");
-const mobileMenuIcon = document.getElementById("mobile-menu-icon");
+if (bookingForm) {
+    const start = bookingForm.querySelector('#b-start');
+    const end = bookingForm.querySelector('#b-end');
+    const error = document.getElementById('booking-error');
 
-if (mobileMenuBtn && mobileMenu && mobileMenuIcon) {
-    mobileMenuBtn.addEventListener("click", () => {
-        mobileMenu.classList.toggle("hidden");
-        // Toggle between list and X icon
-        if (mobileMenu.classList.contains("hidden")) {
-            mobileMenuIcon.classList.remove("bi-x");
-            mobileMenuIcon.classList.add("bi-list");
-        } else {
-            mobileMenuIcon.classList.remove("bi-list");
-            mobileMenuIcon.classList.add("bi-x");
-        }
+    // Tanggal kembali tidak boleh sebelum tanggal ambil.
+    start.addEventListener('change', () => {
+        end.min = start.value || end.min;
+        if (end.value && end.value < start.value) end.value = start.value;
     });
 
-    // Close menu when clicking outside
-    document.addEventListener("click", (e) => {
-        if (!mobileMenuBtn.contains(e.target) && !mobileMenu.contains(e.target)) {
-            mobileMenu.classList.add("hidden");
-            mobileMenuIcon.classList.remove("bi-x");
-            mobileMenuIcon.classList.add("bi-list");
-        }
+    const formatDate = (iso) => new Date(`${iso}T00:00:00`).toLocaleDateString('id-ID', {
+        weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
     });
-}
 
-// Init AOS animation
-AOS.init({
-    duration: 800,
-    easing: "ease-in-out",
-    once: true,
-});
+    bookingForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        error.textContent = '';
 
-// Rating stars functionality
-const ratingStars = document.querySelectorAll("#rating-stars .star-icon");
-const ratingInputs = document.querySelectorAll("#rating-stars input[type='radio']");
+        if (!bookingForm.reportValidity()) return;
+        if (end.value < start.value) {
+            error.textContent = 'Tanggal kembali harus sama atau setelah tanggal ambil.';
+            end.focus();
+            return;
+        }
 
-if (ratingStars.length > 0) {
-    ratingStars.forEach((star, index) => {
-        star.addEventListener("click", () => {
-            const value = parseInt(star.dataset.value);
-            ratingStars.forEach((s, i) => {
-                if (i < value) {
-                    s.classList.remove("text-gray-300");
-                    s.classList.add("text-yellow-400");
-                } else {
-                    s.classList.remove("text-yellow-400");
-                    s.classList.add("text-gray-300");
-                }
-            });
-            ratingInputs[index].checked = true;
-        });
-
-        star.addEventListener("mouseenter", () => {
-            const value = parseInt(star.dataset.value);
-            ratingStars.forEach((s, i) => {
-                if (i < value) {
-                    s.classList.remove("text-gray-300");
-                    s.classList.add("text-yellow-400");
-                }
-            });
-        });
-
-        star.addEventListener("mouseleave", () => {
-            const checkedInput = document.querySelector("#rating-stars input[type='radio']:checked");
-            if (checkedInput) {
-                const checkedValue = parseInt(checkedInput.value);
-                ratingStars.forEach((s, i) => {
-                    if (i < checkedValue) {
-                        s.classList.remove("text-gray-300");
-                        s.classList.add("text-yellow-400");
-                    } else {
-                        s.classList.remove("text-yellow-400");
-                        s.classList.add("text-gray-300");
-                    }
-                });
-            } else {
-                ratingStars.forEach(s => {
-                    s.classList.remove("text-yellow-400");
-                    s.classList.add("text-gray-300");
-                });
-            }
-        });
+        const car = bookingForm.querySelector('#b-car').value;
+        const pickup = bookingForm.querySelector('#b-pickup').value;
+        const days = Math.round((new Date(end.value) - new Date(start.value)) / 86400000) + 1;
+        const lines = [
+            'Halo, saya mau tanya mobil yang kosong.',
+            `Mobil: ${car || 'belum tahu, mohon dibantu pilihkan'}`,
+            `Ambil: ${formatDate(start.value)}`,
+            `Kembali: ${formatDate(end.value)} (${days} hari)`,
+            `Cara ambil: ${pickup}`,
+        ];
+        const url = `https://wa.me/${encodeURIComponent(bookingForm.dataset.whatsapp)}?text=${encodeURIComponent(lines.join('\n'))}`;
+        window.open(url, '_blank', 'noopener');
     });
 }

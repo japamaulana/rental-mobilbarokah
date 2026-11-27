@@ -2,97 +2,94 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
 use App\Models\Car;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+use Illuminate\View\View;
 
 class AdminCarController extends Controller
 {
-    public function index()
+    public function index(): View
     {
-        $cars = Car::all();
+        $cars = Car::latest()->paginate(15);
+
         return view('admin.cars.index', compact('cars'));
     }
 
-    public function create()
+    public function create(): View
     {
         return view('admin.cars.create');
     }
 
-    public function store(Request $request)
+    public function store(Request $request): RedirectResponse
     {
-        \Log::info('Car store method called', [
-            'has_file' => $request->hasFile('image'),
-            'all_data' => $request->all(),
-            'file' => $request->file('image') ? $request->file('image')->getClientOriginalName() : 'no file'
-        ]);
+        $data = $request->validate($this->rules(imageRequired: true), $this->messages());
 
-        $request->validate([
-            'name' => 'required|string|max:255',
-            'year' => 'required|integer',
-            'transmission' => 'required|string|in:Manual,Matik',
-            'price_per_day' => 'required|integer',
-            'image' => 'required|image|mimes:jpeg,jpg,png|max:2048',
-        ]);
+        $data['image'] = basename($request->file('image')->store('cars', 'public'));
 
-        if (!$request->hasFile('image')) {
-            \Log::error('No file uploaded after validation');
-            return redirect()->back()->with('error', 'File gambar tidak ditemukan');
-        }
-
-        $imagePath = $request->file('image')->store('cars', 'public');
-        $imageName = basename($imagePath);
-
-        \Log::info('Image stored', ['path' => $imagePath, 'name' => $imageName]);
-
-        Car::create([
-            'name' => $request->name,
-            'year' => $request->year,
-            'transmission' => $request->transmission,
-            'price_per_day' => $request->price_per_day,
-            'image' => $imageName,
-        ]);
+        Car::create($data);
 
         return redirect()->route('admin.cars.index')->with('success', 'Mobil berhasil ditambahkan!');
     }
 
-    public function edit($id)
+    public function edit(Car $car): View
     {
-        $car = Car::findOrFail($id);
         return view('admin.cars.edit', compact('car'));
     }
 
-    public function update(Request $request, $id)
+    public function update(Request $request, Car $car): RedirectResponse
     {
-        $request->validate([
-            'name' => 'required|string|max:255',
-            'year' => 'required|integer',
-            'transmission' => 'required|string|in:Manual,Matik',
-            'price_per_day' => 'required|integer',
-            'image' => 'nullable|image|mimes:jpeg,jpg,png|max:2048',
-        ]);
-
-        $car = Car::findOrFail($id);
+        $data = $request->validate($this->rules(imageRequired: false), $this->messages());
 
         if ($request->hasFile('image')) {
-            $imagePath = $request->file('image')->store('cars', 'public');
-            $imageName = basename($imagePath);
-            $car->image = $imageName;
+            $newImage = basename($request->file('image')->store('cars', 'public'));
+            $car->deleteStoredImage();
+            $data['image'] = $newImage;
+        } else {
+            unset($data['image']);
         }
 
-        $car->name = $request->name;
-        $car->year = $request->year;
-        $car->transmission = $request->transmission;
-        $car->price_per_day = $request->price_per_day;
-        $car->save();
+        $car->update($data);
 
         return redirect()->route('admin.cars.index')->with('success', 'Mobil berhasil diperbarui!');
     }
 
-    public function destroy($id)
+    public function destroy(Car $car): RedirectResponse
     {
-        $car = Car::findOrFail($id);
         $car->delete();
+        $car->deleteStoredImage();
 
         return redirect()->route('admin.cars.index')->with('success', 'Mobil berhasil dihapus!');
+    }
+
+    private function rules(bool $imageRequired): array
+    {
+        $limits = config('security.input_validation');
+        $photo = config('rental.photo');
+
+        return [
+            'name' => 'required|string|max:255',
+            'year' => 'required|integer|min:'.$limits['min_year'].'|max:'.((int) date('Y') + 1),
+            'transmission' => ['required', 'string', Rule::in($limits['allowed_transmissions'])],
+            'price_per_day' => 'required|integer|min:1|max:'.$limits['max_price_per_day'],
+            'image' => [
+                $imageRequired ? 'required' : 'nullable',
+                'image',
+                'mimes:jpeg,jpg,png',
+                'max:2048',
+                Rule::dimensions()->minWidth($photo['min_width'])->minHeight($photo['min_height']),
+            ],
+        ];
+    }
+
+    private function messages(): array
+    {
+        $photo = config('rental.photo');
+
+        return [
+            'image.dimensions' => "Foto terlalu kecil. Minimal {$photo['min_width']} x {$photo['min_height']} piksel supaya tidak buram di website.",
+            'image.max' => 'Ukuran foto maksimal 2 MB.',
+        ];
     }
 }

@@ -1,193 +1,162 @@
 @extends('layouts.app')
 
-@section('content')
-    <!-- Breadcrumb -->
-    <div class="bg-gradient-to-r from-blue-50 to-indigo-50 py-4 md:py-6">
-        <div class="container mx-auto px-4 md:px-6">
-            <nav class="text-sm md:text-base">
-                <a href="{{ route('home') }}" class="text-blue-600 hover:text-blue-800 transition">Beranda</a>
-                <span class="mx-2 text-gray-400">/</span>
-                <span class="text-gray-600 font-medium">{{ $car->name }}</span>
-            </nav>
-        </div>
-    </div>
+@php
+    $reviews = $car->approvedReviews;
+    $averageRating = (float) $car->approved_reviews_avg_rating;
+    $title = "{$car->name} {$car->year}";
+    $waUrl = 'https://wa.me/' . $whatsappNumber . '?text=' . rawurlencode("Halo, saya mau sewa {$car->name} ({$car->year}). Apakah tersedia?");
+@endphp
 
-    <!-- Car Detail Section -->
-    <section class="py-12 md:py-16 bg-white">
-        <div class="container mx-auto px-4 md:px-6">
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 md:gap-12">
-                <!-- Car Image -->
-                <div class="flex items-center justify-center">
+@section('title', "Sewa {$title}: " . $business['name'])
+@section('description', "Sewa {$title} transmisi {$car->transmission} di Karawang, Rp " . number_format($car->price_per_day, 0, ',', '.') . ' per hari.')
+@section('mobile_bar_url', $waUrl)
+@section('mobile_bar_label', "Pesan {$car->name} via WhatsApp")
+
+@section('content')
+    <section class="on-dark surface-dark pb-12 pt-6 md:pb-16" aria-labelledby="car-title">
+        <div class="container-page">
+            <nav aria-label="Breadcrumb" class="text-sm">
+                <ol class="flex flex-wrap items-center gap-2">
+                    <li><a href="{{ url('/') }}#armada" class="font-semibold underline underline-offset-4">Armada</a></li>
+                    <li aria-hidden="true">/</li>
+                    <li aria-current="page">{{ $title }}</li>
+                </ol>
+            </nav>
+
+            <div class="mt-6 grid gap-8 lg:grid-cols-[3fr_2fr] lg:gap-12">
+                <div class="overflow-hidden rounded-3xl bg-white p-2">
                     @if($car->image_url)
-                        <div class="relative">
-                            <div class="absolute inset-0 bg-gradient-to-r from-blue-400 to-indigo-400 rounded-3xl blur-2xl opacity-20"></div>
-                            <img src="{{ $car->image_url }}" alt="{{ $car->name }}"
-                                class="relative w-full max-w-lg h-auto rounded-2xl shadow-2xl transform hover:scale-105 transition-transform duration-500">
-                        </div>
+                        <img src="{{ $car->image_url }}" alt="Foto {{ $title }}" width="960" height="720" fetchpriority="high"
+                            class="aspect-[4/3] w-full rounded-2xl object-cover">
                     @else
-                        <div class="w-full max-w-lg h-64 bg-gradient-to-br from-gray-100 to-gray-200 rounded-2xl flex items-center justify-center shadow-lg">
-                            <i class="bi bi-image text-6xl text-gray-400"></i>
+                        <div class="flex aspect-[4/3] items-center justify-center text-6xl text-field">
+                            <i class="bi bi-car-front" aria-hidden="true"></i>
+                            <span class="sr-only">Foto belum tersedia</span>
                         </div>
                     @endif
                 </div>
 
-                <!-- Car Info -->
-                <div>
-                    <h1 class="text-3xl md:text-4xl lg:text-5xl font-bold mb-4 md:mb-6 text-gray-800">{{ $car->name }} ({{ $car->year }})</h1>
+                <div class="flex flex-col">
+                    <h1 id="car-title" class="text-5xl leading-none md:text-6xl">{{ $car->name }}</h1>
+                    <ul class="mt-4 flex flex-wrap gap-2" aria-label="Spesifikasi">
+                        <li class="chip bg-white/15 text-white">{{ $car->transmission }}</li>
+                        <li class="chip bg-white/15 text-white">Tahun {{ $car->year }}</li>
+                    </ul>
 
-                    <!-- Rating Display -->
-                    <div class="flex items-center mb-6">
-                        @if($car->reviews->count() > 0)
-                            <div class="flex items-center">
-                                @for($i = 1; $i <= 5; $i++)
-                                    @if($i <= round($car->averageRating()))
-                                        <i class="bi bi-star-fill text-yellow-400 text-xl md:text-2xl"></i>
-                                    @else
-                                        <i class="bi bi-star text-gray-300 text-xl md:text-2xl"></i>
-                                    @endif
-                                @endfor
-                                <span class="ml-2 text-gray-600 font-medium">({{ number_format($car->averageRating(), 1) }}/5)</span>
-                            </div>
-                            <span class="mx-3 text-gray-400">•</span>
-                            <span class="text-gray-600">{{ $car->reviews->count() }} review</span>
+                    <p class="mt-6 font-bold">
+                        <span class="text-4xl md:text-5xl">Rp {{ number_format($car->price_per_day, 0, ',', '.') }}</span>
+                        <span class="text-lg font-medium">/hari</span>
+                    </p>
+                    <p class="mt-1 text-white">Belum termasuk BBM.</p>
+
+                    <p class="mt-6">
+                        @if($reviews->isNotEmpty())
+                            <a href="#ulasan" class="inline-flex items-center gap-2 font-medium hover:underline hover:underline-offset-4">
+                                <span aria-hidden="true">
+                            @for($i = 1; $i <= 5; $i++)
+                                <i class="bi {{ $i <= round($averageRating) ? 'bi-star-fill' : 'bi-star' }}"></i>
+                            @endfor
+                        </span>
+                        <span>{{ number_format($averageRating, 1, ',', '.') }} dari 5 &middot; {{ $reviews->count() }} ulasan</span>
+                    </a>
                         @else
-                            <span class="text-gray-500">Belum ada review</span>
+                            <span>Belum ada ulasan.</span>
                         @endif
-                    </div>
+                    </p>
 
-                    <!-- Price -->
-                    <div class="bg-gradient-to-r from-blue-50 to-indigo-50 p-6 md:p-8 rounded-2xl mb-6 md:mb-8 shadow-md">
-                        <p class="text-2xl md:text-4xl font-bold text-blue-600">
-                            Rp {{ number_format($car->price_per_day, 0, ',', '.') }}
-                            <span class="text-lg md:text-xl font-normal text-gray-600">/hari</span>
-                        </p>
-                    </div>
-
-                    <!-- Specifications -->
-                    <div class="space-y-4 md:space-y-6 mb-8">
-                        <div class="flex items-center bg-gray-50 p-4 rounded-xl">
-                            <div class="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mr-4">
-                                <i class="bi bi-calendar text-blue-600 text-xl"></i>
-                            </div>
-                            <div>
-                                <p class="text-sm text-gray-500">Tahun</p>
-                                <p class="font-semibold text-gray-800">{{ $car->year }}</p>
-                            </div>
-                        </div>
-                        <div class="flex items-center bg-gray-50 p-4 rounded-xl">
-                            <div class="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mr-4">
-                                <i class="bi bi-gear text-blue-600 text-xl"></i>
-                            </div>
-                            <div>
-                                <p class="text-sm text-gray-500">Transmisi</p>
-                                <p class="font-semibold text-gray-800">{{ $car->transmission }}</p>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Action Buttons -->
-                    <div class="flex flex-col sm:flex-row gap-4">
-                        <a href="https://wa.me/628128892853?text=Halo%20saya%20ingin%20sewa%20{{ urlencode($car->name) }}"
-                            target="_blank"
-                            class="flex-1 text-center bg-gradient-to-r from-green-500 to-green-600 text-white font-semibold py-4 rounded-xl hover:from-green-600 hover:to-green-700 transition-all duration-300 shadow-lg hover:shadow-xl transform hover:-translate-y-0.5">
-                            <i class="bi bi-whatsapp mr-2"></i>Sewa via WhatsApp
+                    {{-- Di ponsel tombol pesan sudah ada di bilah bawah, jadi di sini hanya tampil mulai md. --}}
+                    <div class="mt-8 flex flex-wrap items-center gap-3 lg:mt-auto">
+                        <a href="{{ $waUrl }}" target="_blank" rel="noopener noreferrer" class="btn-primary hidden min-h-12 px-6 text-lg md:inline-flex">
+                            <i class="bi bi-whatsapp" aria-hidden="true"></i> Pesan {{ $car->name }} via WhatsApp
                         </a>
-                        <a href="#review-form"
-                            class="flex-1 text-center bg-gradient-to-r from-blue-600 to-blue-700 text-white font-semibold py-4 rounded-xl hover:from-blue-700 hover:to-blue-800 transition-all duration-300 shadow-lg hover:shadow-xl transform hover:-translate-y-0.5">
-                            <i class="bi bi-pencil mr-2"></i>Beri Review
-                        </a>
+                        <a href="{{ url('/') }}#syarat" class="btn px-0 text-white underline underline-offset-4">Lihat syarat sewa</a>
                     </div>
                 </div>
             </div>
         </div>
     </section>
 
-    <!-- Reviews Section -->
-    <section id="reviews" class="py-12 md:py-16 bg-gradient-to-b from-gray-50 to-white">
-        <div class="container mx-auto px-4 md:px-6">
-            <h2 class="text-3xl md:text-4xl font-bold text-center mb-8 md:mb-12 text-gray-800">Review Pelanggan</h2>
+    <section id="ulasan" class="border-t border-line bg-white py-12 md:py-16" aria-labelledby="ulasan-title">
+        <div class="container-page grid gap-10 lg:grid-cols-[3fr_2fr] lg:gap-12">
+            <div>
+                <h2 id="ulasan-title" class="section-heading">Ulasan penyewa</h2>
 
-            <!-- Review Form -->
-            <div id="review-form" class="max-w-2xl mx-auto mb-12 bg-white p-6 md:p-8 rounded-2xl shadow-lg">
-                <h3 class="text-xl md:text-2xl font-semibold mb-6 text-gray-800">Tulis Review Anda</h3>
-
-                @if(session('success'))
-                    <div class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded-xl mb-6">
-                        {{ session('success') }}
-                    </div>
+                @if($reviews->isNotEmpty())
+                    <ul class="mt-6 divide-y divide-line border-y border-line">
+                        @foreach($reviews as $review)
+                            <li class="py-5">
+                                <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                                    <p class="font-semibold">{{ $review->name }}</p>
+                                    <p class="text-sm text-muted">{{ $review->created_at->locale('id')->diffForHumans() }}</p>
+                                </div>
+                                <p class="mt-1 text-brand-700">
+                                    <span class="sr-only">Rating {{ $review->rating }} dari 5</span>
+                                    @for($i = 1; $i <= 5; $i++)
+                                        <i class="bi {{ $i <= $review->rating ? 'bi-star-fill' : 'bi-star' }}" aria-hidden="true"></i>
+                                    @endfor
+                                </p>
+                                <p class="mt-2 whitespace-pre-line break-words">{{ $review->comment }}</p>
+                            </li>
+                        @endforeach
+                    </ul>
+                @else
+                    <p class="mt-6 text-muted">
+                        Belum ada ulasan untuk {{ $car->name }}. Kalau Anda pernah menyewanya, ceritakan pengalaman Anda lewat formulir ini.
+                    </p>
                 @endif
-
-                <form action="{{ route('car.review', $car->id) }}" method="POST">
-                    @csrf
-                    <div class="space-y-4 md:space-y-6">
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-2">Nama</label>
-                            <input type="text" name="name" required
-                                class="form-input"
-                                placeholder="Nama Anda">
-                        </div>
-
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-2">Rating</label>
-                            <div class="flex gap-2" id="rating-stars">
-                                @for($i = 1; $i <= 5; $i++)
-                                    <label class="cursor-pointer">
-                                        <input type="radio" name="rating" value="{{ $i }}" class="hidden" required>
-                                        <i class="bi bi-star text-3xl md:text-4xl text-gray-300 hover:text-yellow-400 star-icon transition-colors duration-200" data-value="{{ $i }}"></i>
-                                    </label>
-                                @endfor
-                            </div>
-                        </div>
-
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-2">Komentar</label>
-                            <textarea name="comment" rows="4" required
-                                class="form-input"
-                                placeholder="Bagikan pengalaman Anda..."></textarea>
-                        </div>
-
-                        <button type="submit"
-                            class="w-full btn-primary">
-                            Kirim Review
-                        </button>
-                    </div>
-                </form>
             </div>
 
-            <!-- Reviews List -->
-            <div class="max-w-4xl mx-auto space-y-6">
-                @if($car->reviews->count() > 0)
-                    @foreach($car->reviews as $review)
-                        <div class="bg-white p-6 md:p-8 rounded-2xl shadow-lg hover:shadow-xl transition-shadow duration-300">
-                            <div class="flex items-center justify-between mb-4">
-                                <div class="flex items-center">
-                                    <div class="w-12 h-12 bg-gradient-to-br from-blue-400 to-blue-600 rounded-full flex items-center justify-center mr-4 shadow-md">
-                                        <span class="text-white font-bold text-lg">{{ substr($review->name, 0, 1) }}</span>
-                                    </div>
-                                    <div>
-                                        <h4 class="font-semibold text-gray-800">{{ $review->name }}</h4>
-                                        <div class="flex items-center">
-                                            @for($i = 1; $i <= 5; $i++)
-                                                @if($i <= $review->rating)
-                                                    <i class="bi bi-star-fill text-yellow-400 text-sm"></i>
-                                                @else
-                                                    <i class="bi bi-star text-gray-300 text-sm"></i>
-                                                @endif
-                                            @endfor
-                                        </div>
-                                    </div>
-                                </div>
-                                <span class="text-sm text-gray-500">{{ $review->created_at->diffForHumans() }}</span>
-                            </div>
-                            <p class="text-gray-700 leading-relaxed">{{ $review->comment }}</p>
-                        </div>
-                    @endforeach
-                @else
-                    <div class="text-center py-12">
-                        <i class="bi bi-chat-dots text-6xl text-gray-300 mb-4"></i>
-                        <p class="text-gray-500">Belum ada review. Jadilah yang pertama memberikan review!</p>
+            <div id="review-form">
+                <h2 class="text-2xl">Tulis ulasan</h2>
+                <p class="mt-1 text-sm text-muted">Ulasan tampil setelah dicek admin.</p>
+
+                @if(session('success'))
+                    <p class="mt-4 rounded-2xl bg-brand-50 p-4 font-medium text-brand-950" role="status">
+                        {{ session('success') }}
+                    </p>
+                @endif
+
+                @if($errors->any())
+                    <div class="mt-4 rounded-2xl border-2 border-accent-600 bg-accent-50 p-4" role="alert">
+                        <p class="font-semibold">Ulasan belum terkirim:</p>
+                        <ul class="mt-1 list-inside list-disc">
+                            @foreach($errors->all() as $error)
+                                <li>{{ $error }}</li>
+                            @endforeach
+                        </ul>
                     </div>
                 @endif
+
+                <form action="{{ route('car.review', $car->id) }}" method="POST" class="mt-6 space-y-5">
+                    @csrf
+                    <div>
+                        <label for="r-name" class="field-label">Nama</label>
+                        <input type="text" id="r-name" name="name" required maxlength="255" autocomplete="name"
+                            value="{{ old('name') }}" class="field" placeholder="Nama Anda">
+                    </div>
+
+                    <fieldset>
+                        <legend class="field-label">Rating</legend>
+                        <div class="rating flex gap-1">
+                            @for($i = 1; $i <= 5; $i++)
+                                <input type="radio" id="r-rating-{{ $i }}" name="rating" value="{{ $i }}" class="sr-only"
+                                    required @checked((int) old('rating') === $i)>
+                                <label for="r-rating-{{ $i }}" class="inline-flex size-11 items-center justify-center rounded text-3xl text-field hover:text-brand-700">
+                                    <i class="bi bi-star-fill" aria-hidden="true"></i>
+                                    <span class="sr-only">{{ $i }} dari 5</span>
+                                </label>
+                            @endfor
+                        </div>
+                    </fieldset>
+
+                    <div>
+                        <label for="r-comment" class="field-label">Ulasan</label>
+                        <textarea id="r-comment" name="comment" rows="4" required maxlength="1000" class="field"
+                            placeholder="Kondisi mobil, pelayanan, hal yang perlu diketahui penyewa lain">{{ old('comment') }}</textarea>
+                    </div>
+
+                    <button type="submit" class="btn-brand w-full sm:w-auto">Kirim ulasan</button>
+                </form>
             </div>
         </div>
     </section>

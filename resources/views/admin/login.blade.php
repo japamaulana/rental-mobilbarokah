@@ -3,52 +3,36 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin Login - Rental Mobil Barokah</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <title>Masuk admin · {{ $business['name'] }}</title>
+    <meta name="robots" content="noindex">
+    @vite(['resources/css/app.css', 'resources/js/admin.js'])
 </head>
-<body class="bg-gray-100 min-h-screen flex items-center justify-center">
-    <div class="bg-white p-8 rounded-xl shadow-lg w-full max-w-md">
-        <div class="text-center mb-8">
-            <h1 class="text-2xl font-bold text-gray-800">Admin Login</h1>
-            <p class="text-gray-600 mt-2">Rental Mobil Barokah</p>
-        </div>
+<body class="flex min-h-screen items-center justify-center bg-brand-950 p-4">
+    <main class="w-full max-w-sm rounded-2xl bg-white p-6 md:p-8">
+        <p class="font-display text-2xl font-bold text-brand-950">{{ $business['name'] }}</p>
+        <h1 class="mt-1 text-xl">Masuk ke panel admin</h1>
 
         @if ($errors->any())
-            <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4">
-                {{ $errors->first() }}
-            </div>
+            <p class="mt-4 rounded-xl border-2 border-accent-600 bg-accent-50 p-3" role="alert">{{ $errors->first() }}</p>
         @endif
 
-        <form action="{{ route('admin.login.submit') }}" method="POST">
+        <form action="{{ route('admin.login.submit') }}" method="POST" class="mt-6 space-y-4">
             @csrf
-            <div class="space-y-4">
-                <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-1">Username</label>
-                    <input type="text" name="username" required
-                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                        placeholder="Username">
-                </div>
-
-                <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-1">Password</label>
-                    <input type="password" name="password" required
-                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                        placeholder="Password">
-                </div>
-
-                <button type="submit"
-                    class="w-full bg-blue-600 text-white font-semibold py-3 rounded-lg hover:bg-blue-700 transition">
-                    Login
-                </button>
+            <div>
+                <label for="username" class="field-label">Username</label>
+                <input type="text" id="username" name="username" required autocomplete="username" autofocus
+                    value="{{ old('username') }}" class="field">
             </div>
+            <div>
+                <label for="password" class="field-label">Password</label>
+                <input type="password" id="password" name="password" required autocomplete="current-password" class="field">
+            </div>
+            <button type="submit" class="btn-brand w-full">Masuk</button>
         </form>
 
-        <div class="mt-6 text-center">
-            <a href="{{ route('home') }}" class="text-blue-600 hover:underline text-sm">
-                <i class="bi bi-arrow-left mr-1"></i> Kembali ke Website
-            </a>
-        </div>
-    </div>
+        <a href="{{ route('home') }}" class="btn-quiet mt-4 px-0">
+            <i class="bi bi-arrow-left" aria-hidden="true"></i> Kembali ke website
+        </a>
+    </main>
 </body>
 </html>

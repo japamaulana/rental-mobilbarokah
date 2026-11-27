@@ -1,62 +1,99 @@
-<footer class="bg-gradient-to-br from-gray-900 to-gray-800 text-white mt-12">
-    <div class="max-w-7xl mx-auto px-4 md:px-6 py-12 md:py-16">
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-12">
+@php
+    $home = url('/');
+@endphp
 
-            <!-- Brand -->
-            <div>
-                <h2 class="text-2xl md:text-3xl font-bold bg-gradient-to-r from-blue-400 to-blue-600 bg-clip-text text-transparent">Rental Mobil Barokah</h2>
-                <p class="mt-4 text-gray-300 leading-relaxed">
-                    Solusi transportasi nyaman dan terpercaya untuk kebutuhan perjalanan Anda.
+<footer class="on-dark bg-brand-950 text-white">
+    <div class="container-page py-12 md:py-16">
+        <div class="flex flex-col gap-8 border-b border-white/10 pb-10 md:flex-row md:items-center md:justify-between">
+            <div class="max-w-md">
+                <p class="text-2xl font-bold tracking-tight">{{ $business['name'] }}</p>
+                <p class="mt-3 text-brand-200">
+                    Sewa mobil harian di Karawang sejak {{ $business['founded_year'] }}.
+                    Pesan lewat WhatsApp atau datang langsung ke tempat kami.
                 </p>
+                <ul class="mt-5 flex gap-2" aria-label="Media sosial">
+                    <li>
+                        <a href="{{ $business['social']['facebook'] }}" target="_blank" rel="noopener noreferrer"
+                            class="inline-flex size-11 items-center justify-center rounded-full bg-white/10 text-lg hover:bg-white hover:text-brand-950"
+                            aria-label="Facebook">
+                            <i class="bi bi-facebook" aria-hidden="true"></i>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ $business['social']['instagram'] }}" target="_blank" rel="noopener noreferrer"
+                            class="inline-flex size-11 items-center justify-center rounded-full bg-white/10 text-lg hover:bg-white hover:text-brand-950"
+                            aria-label="Instagram">
+                            <i class="bi bi-instagram" aria-hidden="true"></i>
+                        </a>
+                    </li>
+                </ul>
             </div>
 
-            <!-- Contact -->
-            <div>
-                <h3 class="text-lg font-semibold mb-4 text-white">Kontak</h3>
-                <div class="space-y-3">
-                    <div class="flex items-start">
-                        <i class="bi bi-geo-alt text-blue-400 text-xl mr-3 mt-1"></i>
-                        <p class="text-gray-300">Karawang Barat, Jawa Barat</p>
-                    </div>
-                    <div class="flex items-center">
-                        <i class="bi bi-telephone text-blue-400 text-xl mr-3"></i>
-                        <p class="text-gray-300">+62 812-8892-853</p>
-                    </div>
-                </div>
-
-                <!-- Sosmed -->
-                <div class="flex space-x-4 mt-6 text-xl">
-                    <a href="https://www.facebook.com/muhammadjapa.maulana.5" target="_blank" rel="noopener noreferrer"
-                        class="w-10 h-10 bg-gray-700 hover:bg-blue-600 rounded-full flex items-center justify-center transition-all duration-300 transform hover:scale-110">
-                        <i class="fab fa-facebook"></i>
-                    </a>
-                    <a href="https://www.instagram.com/mhmmdjapam/" target="_blank" rel="noopener noreferrer"
-                        class="w-10 h-10 bg-gray-700 hover:bg-pink-500 rounded-full flex items-center justify-center transition-all duration-300 transform hover:scale-110">
-                        <i class="fab fa-instagram"></i>
-                    </a>
-                    <a href="https://wa.me/628128892853" target="_blank" rel="noopener noreferrer"
-                        class="w-10 h-10 bg-gray-700 hover:bg-green-500 rounded-full flex items-center justify-center transition-all duration-300 transform hover:scale-110">
-                        <i class="fab fa-whatsapp"></i>
-                    </a>
-                </div>
-            </div>
-
-            <!-- Quick Links -->
-            <div>
-                <h3 class="text-lg font-semibold mb-4 text-white">Tautan Cepat</h3>
-                <div class="space-y-2">
-                    <a href="#home" class="block text-gray-300 hover:text-blue-400 transition">Beranda</a>
-                    <a href="#about" class="block text-gray-300 hover:text-blue-400 transition">Tentang Kami</a>
-                    <a href="#cars" class="block text-gray-300 hover:text-blue-400 transition">Daftar Mobil</a>
-                    <a href="#syarat" class="block text-gray-300 hover:text-blue-400 transition">Syarat & Ketentuan</a>
-                    <a href="#location" class="block text-gray-300 hover:text-blue-400 transition">Lokasi</a>
-                </div>
+            <div class="flex flex-col gap-3 sm:flex-row">
+                <a href="https://wa.me/{{ $whatsappNumber }}" target="_blank" rel="noopener noreferrer" class="btn-light">
+                    <i class="bi bi-whatsapp" aria-hidden="true"></i> Chat WhatsApp
+                </a>
+                <a href="tel:{{ $business['phone_tel'] }}" class="btn-outline-light">
+                    <i class="bi bi-telephone" aria-hidden="true"></i> Telepon {{ $business['phone_display'] }}
+                </a>
             </div>
         </div>
 
-        <!-- Copyright -->
-        <div class="border-t border-gray-700 text-center py-6 text-gray-400 mt-8">
-            <p>&copy; {{ date('Y') }} Rental Mobil Barokah. All Rights Reserved.</p>
+        <div class="grid gap-8 pt-10 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1.4fr_1.2fr]">
+            <nav aria-labelledby="f-jelajahi">
+                <h2 id="f-jelajahi" class="text-sm font-semibold text-brand-200">Jelajahi</h2>
+                <ul class="mt-3 space-y-1">
+                    <li><a href="{{ $home }}#armada" class="inline-block py-1.5 hover:underline hover:underline-offset-4">Armada</a></li>
+                    <li><a href="{{ $home }}#cara-sewa" class="inline-block py-1.5 hover:underline hover:underline-offset-4">Cara sewa</a></li>
+                    <li><a href="{{ $home }}#syarat" class="inline-block py-1.5 hover:underline hover:underline-offset-4">Syarat sewa</a></li>
+                    <li><a href="{{ $home }}#lokasi" class="inline-block py-1.5 hover:underline hover:underline-offset-4">Lokasi</a></li>
+                </ul>
+            </nav>
+
+            @if($footerCars->isNotEmpty())
+                <nav aria-labelledby="f-armada">
+                    <h2 id="f-armada" class="text-sm font-semibold text-brand-200">Armada</h2>
+                    <ul class="mt-3 space-y-1">
+                        @foreach($footerCars as $car)
+                            <li>
+                                <a href="{{ route('car.detail', $car->id) }}" class="inline-block py-1.5 hover:underline hover:underline-offset-4">
+                                    {{ $car->name }} {{ $car->year }} <span class="text-brand-200">{{ $car->transmission }}</span>
+                                </a>
+                            </li>
+                        @endforeach
+                    </ul>
+                </nav>
+            @endif
+
+            <div>
+                <h2 class="text-sm font-semibold text-brand-200">Kunjungi kami</h2>
+                <a href="{{ $business['map']['link_url'] }}" target="_blank" rel="noopener noreferrer"
+                    class="mt-3 flex items-start gap-3 py-1.5 hover:underline hover:underline-offset-4">
+                    <i class="bi bi-geo-alt mt-0.5 text-brand-200" aria-hidden="true"></i>
+                    <span>{{ $business['address'] }}</span>
+                </a>
+            </div>
+
+            <div>
+                <h2 class="text-sm font-semibold text-brand-200">Hubungi kami</h2>
+                <ul class="mt-3 space-y-1">
+                    <li>
+                        <a href="https://wa.me/{{ $whatsappNumber }}" target="_blank" rel="noopener noreferrer"
+                            class="flex items-center gap-3 py-1.5 hover:underline hover:underline-offset-4">
+                            <i class="bi bi-whatsapp text-brand-200" aria-hidden="true"></i> WhatsApp {{ $business['phone_display'] }}
+                        </a>
+                    </li>
+                    <li>
+                        <a href="tel:{{ $business['phone_tel'] }}" class="flex items-center gap-3 py-1.5 hover:underline hover:underline-offset-4">
+                            <i class="bi bi-telephone text-brand-200" aria-hidden="true"></i> {{ $business['phone_display'] }}
+                        </a>
+                    </li>
+                </ul>
+            </div>
         </div>
+    </div>
+
+    <div class="border-t border-white/10">
+        <p class="container-page py-5 text-sm text-brand-200">&copy; {{ date('Y') }} {{ $business['name'] }}</p>
     </div>
 </footer>

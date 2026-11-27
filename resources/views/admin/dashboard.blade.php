@@ -1,69 +1,75 @@
 @extends('layouts.admin')
 
 @section('title', 'Dashboard')
-
 @section('page-title', 'Dashboard')
 
 @section('content')
-    <!-- Stats Cards -->
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-        <div class="bg-white p-6 rounded-xl shadow-sm">
-            <div class="flex items-center justify-between">
-                <div>
-                    <p class="text-gray-500 text-sm">Total Mobil</p>
-                    <p class="text-3xl font-bold text-gray-800">{{ $totalCars }}</p>
-                </div>
-                <div class="bg-blue-100 p-3 rounded-full">
-                    <i class="bi bi-car-front text-blue-600 text-2xl"></i>
-                </div>
-            </div>
+    {{-- Tugas utama di layar ini: tahu apakah ada ulasan yang perlu dicek. Itu ditaruh paling atas. --}}
+    @if($pendingReviews > 0)
+        <a href="{{ route('admin.reviews.index') }}"
+            class="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-accent-50 p-5 text-ink ring-2 ring-accent-600 hover:bg-white">
+            <span>
+                <span class="block font-display text-2xl font-bold">{{ $pendingReviews }} ulasan menunggu dicek</span>
+                <span>Ulasan baru tidak tampil di website sampai disetujui.</span>
+            </span>
+            <span class="btn-outline bg-white">Cek ulasan</span>
+        </a>
+    @else
+        <p class="mb-6 rounded-2xl border border-line bg-white p-5">Tidak ada ulasan yang menunggu dicek.</p>
+    @endif
+
+    @if($lowResCars->isNotEmpty())
+        <div class="mb-6 rounded-2xl border-2 border-ink bg-white p-5">
+            <p class="font-display text-2xl font-bold">{{ $lowResCars->count() }} foto mobil tampil buram</p>
+            <p class="mt-1 text-muted">
+                Lebarnya di bawah {{ config('rental.photo.min_width') }} px. Ganti dengan foto mendatar
+                {{ config('rental.photo.recommended_width') }} px atau lebih, foto langsung dari kamera HP juga boleh.
+            </p>
+            <ul class="mt-3 flex flex-wrap gap-2">
+                @foreach($lowResCars as $car)
+                    <li>
+                        <a href="{{ route('admin.cars.edit', $car->id) }}" class="btn-outline min-h-10 px-3 text-sm">
+                            Ganti foto {{ $car->name }} ({{ $car->year }})
+                        </a>
+                    </li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
+
+    <dl class="mb-8 grid gap-4 sm:grid-cols-2">
+        <div class="rounded-2xl border border-line bg-white p-5">
+            <dt class="text-muted">Mobil di website</dt>
+            <dd class="font-display text-4xl font-bold">{{ $totalCars }}</dd>
+        </div>
+        <div class="rounded-2xl border border-line bg-white p-5">
+            <dt class="text-muted">Total ulasan</dt>
+            <dd class="font-display text-4xl font-bold">{{ $totalReviews }}</dd>
+        </div>
+    </dl>
+
+    <section aria-labelledby="recent-title">
+        <div class="mb-3 flex items-baseline justify-between gap-3">
+            <h2 id="recent-title" class="text-2xl">Mobil terakhir ditambahkan</h2>
+            <a href="{{ route('admin.cars.index') }}" class="link">Semua mobil</a>
         </div>
 
-        <div class="bg-white p-6 rounded-xl shadow-sm">
-            <div class="flex items-center justify-between">
-                <div>
-                    <p class="text-gray-500 text-sm">Total Review</p>
-                    <p class="text-3xl font-bold text-gray-800">{{ $totalReviews }}</p>
-                </div>
-                <div class="bg-green-100 p-3 rounded-full">
-                    <i class="bi bi-star text-green-600 text-2xl"></i>
-                </div>
+        @if($recentCars->isNotEmpty())
+            <ul class="divide-y divide-line rounded-2xl border border-line bg-white">
+                @foreach($recentCars as $car)
+                    <li class="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
+                        <a href="{{ route('admin.cars.edit', $car->id) }}" class="font-semibold hover:underline hover:underline-offset-4">
+                            {{ $car->name }} ({{ $car->year }})
+                        </a>
+                        <span class="text-muted">{{ $car->transmission }} &middot; Rp {{ number_format($car->price_per_day, 0, ',', '.') }}/hari</span>
+                    </li>
+                @endforeach
+            </ul>
+        @else
+            <div class="rounded-2xl border border-line bg-white p-5">
+                <p>Belum ada mobil.</p>
+                <a href="{{ route('admin.cars.create') }}" class="btn-brand mt-3">Tambah mobil pertama</a>
             </div>
-        </div>
-    </div>
-
-    <!-- Recent Cars -->
-    <div class="bg-white rounded-xl shadow-sm">
-        <div class="p-6 border-b border-gray-200">
-            <h3 class="text-lg font-semibold text-gray-800">Mobil Terbaru</h3>
-        </div>
-        <div class="p-6">
-            @if($recentCars->count() > 0)
-                <div class="overflow-x-auto">
-                    <table class="w-full">
-                        <thead>
-                            <tr class="text-left text-gray-500 text-sm">
-                                <th class="pb-3">Nama Mobil</th>
-                                <th class="pb-3">Tahun</th>
-                                <th class="pb-3">Transmisi</th>
-                                <th class="pb-3">Harga/Hari</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach($recentCars as $car)
-                                <tr class="border-t border-gray-100">
-                                    <td class="py-3">{{ $car->name }}</td>
-                                    <td class="py-3">{{ $car->year }}</td>
-                                    <td class="py-3">{{ $car->transmission }}</td>
-                                    <td class="py-3">Rp {{ number_format($car->price_per_day, 0, ',', '.') }}</td>
-                                </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
-                </div>
-            @else
-                <p class="text-gray-500 text-center py-4">Belum ada mobil.</p>
-            @endif
-        </div>
-    </div>
+        @endif
+    </section>
 @endsection

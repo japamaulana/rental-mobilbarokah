@@ -3,103 +3,70 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Rental Mobil Barokah Warna-Warni</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>@yield('title', $business['name'])</title>
+    <meta name="description" content="@yield('description', 'Sewa mobil harian di Karawang. Lihat harga per hari, syarat sewa, dan pesan lewat WhatsApp.')">
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
-
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
-    <!-- Font Awesome -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-
 </head>
 
-<body class="bg-gray-50 text-gray-800">
+<body class="has-mobile-bar">
+    @php
+        $home = url('/');
+        $waGeneral = 'https://wa.me/' . $whatsappNumber . '?text=' . rawurlencode('Halo, saya mau tanya sewa mobil.');
+        $navLinks = ['armada' => 'Armada', 'cara-sewa' => 'Cara sewa', 'syarat' => 'Syarat', 'lokasi' => 'Lokasi'];
+    @endphp
 
-    <!-- Navbar -->
-    <nav
-        class="fixed top-0 left-0 w-full bg-white/95 backdrop-blur-sm shadow-sm border-b border-gray-100 px-4 md:px-8 py-4 flex justify-between items-center z-50 transition-all duration-300">
-        <a href="#home"
-            class="text-xl md:text-2xl font-bold bg-gradient-to-r from-blue-600 to-blue-800 bg-clip-text text-transparent hover:opacity-80 transition">
-            Barokah Rent Car
-        </a>
+    <a href="#konten" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-xl focus:bg-white focus:px-4 focus:py-2 focus:font-semibold">
+        Lewati ke konten
+    </a>
 
-        <!-- Menu Desktop -->
-        <div id="menu" class="hidden md:flex items-center space-x-8">
-            <a href="#home" class="nav-link text-gray-700 hover:text-blue-600 font-medium relative group">
-                Beranda
-                <span
-                    class="absolute bottom-0 left-0 w-0 h-0.5 bg-blue-600 transition-all duration-300 group-hover:w-full"></span>
+    <header class="on-dark sticky top-0 z-40 border-b border-white/10 bg-brand-950 text-white">
+        <div class="container-page flex h-16 items-center justify-between gap-4 md:h-20">
+            <a href="{{ $home }}" class="text-xl font-bold leading-none tracking-tight md:text-2xl">
+                {{ $business['name'] }}
             </a>
 
-            <!-- Dropdown Tentang Kami -->
-            <div class="relative group">
-                <button class="flex items-center text-gray-700 hover:text-blue-600 font-medium relative group">
-                    Tentang Kami
-                    <i class="bi bi-chevron-down ml-1 text-xs transition-transform group-hover:rotate-180"></i>
-                    <span
-                        class="absolute bottom-0 left-0 w-0 h-0.5 bg-blue-600 transition-all duration-300 group-hover:w-full"></span>
-                </button>
-                <div
-                    class="absolute left-0 mt-3 w-48 bg-white rounded-xl shadow-xl border border-gray-100 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 transform translate-y-2 group-hover:translate-y-0">
-                    <a href="#about"
-                        class="block px-4 py-3 text-gray-700 hover:bg-blue-50 hover:text-blue-600 transition rounded-t-xl">Profil</a>
-                    <a href="#cars"
-                        class="block px-4 py-3 text-gray-700 hover:bg-blue-50 hover:text-blue-600 transition rounded-b-xl">Daftar
-                        Mobil</a>
-                </div>
-            </div>
+            <nav aria-label="Navigasi utama" class="hidden items-center gap-1 lg:flex">
+                @foreach($navLinks as $anchor => $label)
+                    <a href="{{ $home }}#{{ $anchor }}" class="rounded-xl px-3 py-2 font-medium text-white/90 hover:bg-white/10 hover:text-white">{{ $label }}</a>
+                @endforeach
+                <a href="{{ $waGeneral }}" target="_blank" rel="noopener noreferrer" class="btn-outline-light ml-3">
+                    <i class="bi bi-whatsapp" aria-hidden="true"></i> Pesan via WhatsApp
+                </a>
+            </nav>
 
-            <a href="#syarat" class="nav-link text-gray-700 hover:text-blue-600 font-medium relative group">
-                Syarat & Ketentuan
-                <span
-                    class="absolute bottom-0 left-0 w-0 h-0.5 bg-blue-600 transition-all duration-300 group-hover:w-full"></span>
-            </a>
-            <a href="#location" class="nav-link text-gray-700 hover:text-blue-600 font-medium relative group">
-                Lokasi
-                <span
-                    class="absolute bottom-0 left-0 w-0 h-0.5 bg-blue-600 transition-all duration-300 group-hover:w-full"></span>
-            </a>
-        </div>
-
-        <!-- Menu Mobile -->
-        <div class="md:hidden">
-            <button id="mobile-menu-btn" class="p-2 text-gray-700 hover:bg-gray-100 rounded-lg transition">
-                <i id="mobile-menu-icon" class="bi bi-list text-2xl transition-transform duration-300"></i>
+            {{-- Label "Menu" ditulis, bukan hanya ikon, supaya jelas ada menu di baliknya --}}
+            <button type="button" id="mobile-menu-btn"
+                class="-mr-2 inline-flex min-h-11 items-center gap-2 rounded-xl px-3 font-medium hover:bg-white/10 active:bg-white/20 lg:hidden"
+                aria-controls="mobile-menu" aria-expanded="false">
+                <i id="mobile-menu-icon" class="bi bi-list text-2xl" aria-hidden="true"></i>
+                <span id="mobile-menu-label">Menu</span>
             </button>
-
-            <div id="mobile-menu"
-                class="absolute top-full left-0 right-0 bg-white shadow-xl border-t border-gray-100 flex flex-col overflow-hidden hidden transform transition-all duration-300">
-                <a href="#home"
-                    class="px-6 py-4 text-gray-700 hover:bg-blue-50 hover:text-blue-600 transition border-b border-gray-50">Beranda</a>
-                <a href="#about"
-                    class="px-6 py-4 text-gray-700 hover:bg-blue-50 hover:text-blue-600 transition border-b border-gray-50">Profil</a>
-                <a href="#cars"
-                    class="px-6 py-4 text-gray-700 hover:bg-blue-50 hover:text-blue-600 transition border-b border-gray-50">Daftar
-                    Mobil</a>
-                <a href="#syarat"
-                    class="px-6 py-4 text-gray-700 hover:bg-blue-50 hover:text-blue-600 transition border-b border-gray-50">Syarat
-                    & Ketentuan</a>
-                <a href="#location"
-                    class="px-6 py-4 text-gray-700 hover:bg-blue-50 hover:text-blue-600 transition">Lokasi</a>
-            </div>
         </div>
-    </nav>
 
-    <!-- Main Content -->
-    <main class="pt-24">
+        <nav id="mobile-menu" aria-label="Navigasi utama" hidden
+            class="absolute inset-x-0 top-full border-b border-white/10 bg-brand-950 pb-2 shadow-lg lg:hidden">
+            @foreach($navLinks as $anchor => $label)
+                <a href="{{ $home }}#{{ $anchor }}" class="block px-4 py-3.5 font-medium hover:bg-white/10">{{ $label }}</a>
+            @endforeach
+        </nav>
+    </header>
+
+    <main id="konten">
         @yield('content')
     </main>
 
-    <!-- Footer -->
     @include('layouts.footer')
 
-    <!-- Tombol WhatsApp Floating -->
-    <a href="https://wa.me/628128892853?text=Halo%20saya%20ingin%20sewa%20mobil" target="_blank"
-        class="fixed bottom-6 right-6 bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white p-4 rounded-full shadow-xl hover:shadow-2xl transition-all duration-300 transform hover:scale-110 z-50">
-        <i class="bi bi-whatsapp text-3xl"></i>
-    </a>
-
+    {{-- Bilah pesan di ponsel. Kalau halaman punya tombol pesan di layar pertama (data-reveal-after),
+         bilah ini baru muncul setelah tombol itu lewat, supaya tidak ada dua tombol yang sama di satu layar. --}}
+    <div id="mobile-bar" data-reveal-after="@yield('mobile_bar_reveal_after')"
+        class="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white px-3 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-4px_12px_rgb(0_0_0/0.08)] transition-transform duration-200 md:hidden">
+        <a href="@yield('mobile_bar_url', $waGeneral)" target="_blank" rel="noopener noreferrer" class="btn-primary w-full">
+            <i class="bi bi-whatsapp" aria-hidden="true"></i> @yield('mobile_bar_label', 'Pesan via WhatsApp')
+        </a>
+    </div>
 </body>
 
 </html>

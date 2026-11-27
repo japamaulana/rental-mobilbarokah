@@ -1,75 +1,119 @@
 @extends('layouts.admin')
 
-@section('title', 'Kelola Mobil')
-
-@section('page-title', 'Kelola Mobil')
+@section('title', 'Mobil')
+@section('page-title', 'Mobil')
 
 @section('content')
-    @if(session('success'))
-        <div class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded mb-4">
-            {{ session('success') }}
+    <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <p class="text-muted">{{ $cars->total() }} mobil tampil di website.</p>
+        <a href="{{ route('admin.cars.create') }}" class="btn-brand">
+            <i class="bi bi-plus-lg" aria-hidden="true"></i> Tambah mobil
+        </a>
+    </div>
+
+    @if($cars->isNotEmpty())
+        {{-- Ponsel: daftar bertumpuk supaya harga dan aksi tidak tersembunyi di balik scroll samping --}}
+        <ul class="divide-y divide-line rounded-2xl border border-line bg-white md:hidden">
+            @foreach($cars as $car)
+                <li class="flex gap-3 p-3">
+                    @if($car->image_url)
+                        <img src="{{ $car->image_url }}" alt="" width="80" height="60" loading="lazy"
+                            class="aspect-[4/3] w-20 shrink-0 rounded-xl object-cover">
+                    @else
+                        <span class="flex aspect-[4/3] w-20 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-field">
+                            <i class="bi bi-image" aria-hidden="true"></i>
+                        </span>
+                    @endif
+                    <div class="min-w-0 flex-1">
+                        <p class="font-semibold">{{ $car->name }} <span class="font-normal text-muted">{{ $car->year }}</span></p>
+                        <p class="text-sm text-muted">{{ $car->transmission }} &middot; Rp {{ number_format($car->price_per_day, 0, ',', '.') }}/hari</p>
+                        @if($car->hasLowResImage())
+                            <p class="mt-1 inline-block rounded-full bg-accent-50 px-2.5 py-0.5 text-sm font-semibold text-accent-700">Foto buram, ganti</p>
+                        @endif
+                        <div class="mt-1 flex gap-1">
+                            <a href="{{ route('admin.cars.edit', $car->id) }}" class="btn-quiet min-h-10 px-2"
+                                aria-label="Edit {{ $car->name }} {{ $car->year }}">
+                                <i class="bi bi-pencil" aria-hidden="true"></i> Edit
+                            </a>
+                            <form action="{{ route('admin.cars.destroy', $car->id) }}" method="POST"
+                                data-confirm="Hapus {{ $car->name }} ({{ $car->year }})? Ulasannya ikut terhapus.">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="btn-quiet min-h-10 px-2"
+                                    aria-label="Hapus {{ $car->name }} {{ $car->year }}">
+                                    <i class="bi bi-trash" aria-hidden="true"></i> Hapus
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </li>
+            @endforeach
+        </ul>
+
+        <div class="hidden overflow-x-auto rounded-2xl border border-line bg-white md:block">
+            <table class="w-full text-left">
+                <thead class="border-b border-line text-sm text-muted">
+                    <tr>
+                        <th scope="col" class="px-4 py-3 font-semibold">Mobil</th>
+                        <th scope="col" class="px-4 py-3 font-semibold">Transmisi</th>
+                        <th scope="col" class="px-4 py-3 font-semibold">Harga/hari</th>
+                        <th scope="col" class="px-4 py-3 font-semibold"><span class="sr-only">Aksi</span></th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-line">
+                    @foreach($cars as $car)
+                        <tr>
+                            <td class="px-4 py-3">
+                                <div class="flex items-center gap-3">
+                                    @if($car->image_url)
+                                        <img src="{{ $car->image_url }}" alt="" width="64" height="48" loading="lazy"
+                                            class="aspect-[4/3] w-16 rounded-xl object-cover">
+                                    @else
+                                        <span class="flex aspect-[4/3] w-16 items-center justify-center rounded-xl bg-brand-50 text-field">
+                                            <i class="bi bi-image" aria-hidden="true"></i>
+                                        </span>
+                                    @endif
+                                    <span>
+                                        <span class="block font-semibold">{{ $car->name }}</span>
+                                        <span class="text-sm text-muted">{{ $car->year }}</span>
+                                        @if($car->hasLowResImage())
+                                            <span class="ml-1 rounded-full bg-accent-50 px-2.5 py-0.5 text-sm font-semibold text-accent-700"
+                                                title="Lebar foto {{ $car->imageWidth() }} px, minimal {{ config('rental.photo.min_width') }} px">
+                                                Foto buram, ganti
+                                            </span>
+                                        @endif
+                                    </span>
+                                </div>
+                            </td>
+                            <td class="px-4 py-3">{{ $car->transmission }}</td>
+                            <td class="px-4 py-3 font-semibold">Rp {{ number_format($car->price_per_day, 0, ',', '.') }}</td>
+                            <td class="px-4 py-3">
+                                <div class="flex justify-end gap-1">
+                                    <a href="{{ route('admin.cars.edit', $car->id) }}" class="btn-quiet px-3"
+                                        aria-label="Edit {{ $car->name }} {{ $car->year }}">
+                                        <i class="bi bi-pencil" aria-hidden="true"></i> Edit
+                                    </a>
+                                    <form action="{{ route('admin.cars.destroy', $car->id) }}" method="POST"
+                                        data-confirm="Hapus {{ $car->name }} ({{ $car->year }})? Ulasannya ikut terhapus.">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="btn-quiet px-3 hover:text-ink"
+                                            aria-label="Hapus {{ $car->name }} {{ $car->year }}">
+                                            <i class="bi bi-trash" aria-hidden="true"></i> Hapus
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+        <div class="mt-6">{{ $cars->links() }}</div>
+    @else
+        <div class="rounded-2xl border border-line bg-white p-6">
+            <p class="font-semibold">Belum ada mobil.</p>
+            <p class="mt-1 text-muted">Mobil yang ditambahkan di sini langsung tampil di daftar armada website.</p>
         </div>
     @endif
-
-    <div class="bg-white rounded-xl shadow-sm">
-        <div class="p-6 border-b border-gray-200 flex justify-between items-center">
-            <h3 class="text-lg font-semibold text-gray-800">Daftar Mobil</h3>
-            <a href="{{ route('admin.cars.create') }}" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition">
-                <i class="bi bi-plus-lg mr-1"></i> Tambah Mobil
-            </a>
-        </div>
-        <div class="p-6">
-            @if($cars->count() > 0)
-                <div class="overflow-x-auto">
-                    <table class="w-full">
-                        <thead>
-                            <tr class="text-left text-gray-500 text-sm">
-                                <th class="pb-3">Gambar</th>
-                                <th class="pb-3">Nama Mobil</th>
-                                <th class="pb-3">Tahun</th>
-                                <th class="pb-3">Transmisi</th>
-                                <th class="pb-3">Harga/Hari</th>
-                                <th class="pb-3">Aksi</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach($cars as $car)
-                                <tr class="border-t border-gray-100">
-                                    <td class="py-3">
-                                        @if($car->image_url)
-                                            <img src="{{ $car->image_url }}" alt="{{ $car->name }}" class="w-16 h-12 object-cover rounded">
-                                        @else
-                                            <div class="w-16 h-12 bg-gray-200 rounded flex items-center justify-center">
-                                                <i class="bi bi-image text-gray-400"></i>
-                                            </div>
-                                        @endif
-                                    </td>
-                                    <td class="py-3">{{ $car->name }}</td>
-                                    <td class="py-3">{{ $car->year }}</td>
-                                    <td class="py-3">{{ $car->transmission }}</td>
-                                    <td class="py-3">Rp {{ number_format($car->price_per_day, 0, ',', '.') }}</td>
-                                    <td class="py-3">
-                                        <div class="flex gap-2">
-                                            <a href="{{ route('admin.cars.edit', $car->id) }}" class="bg-blue-500 text-white px-3 py-1 rounded hover:bg-blue-600 transition">
-                                                <i class="bi bi-pencil"></i>
-                                            </a>
-                                            <form action="{{ route('admin.cars.destroy', $car->id) }}" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin menghapus mobil ini?')">
-                                                @csrf
-                                                @method('DELETE')
-                                                <button type="submit" class="bg-red-500 text-white px-3 py-1 rounded hover:bg-red-600 transition">
-                                                    <i class="bi bi-trash"></i>
-                                                </button>
-                                            </form>
-                                        </div>
-                                    </td>
-                                </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
-                </div>
-            @else
-                <p class="text-gray-500 text-center py-4">Belum ada mobil.</p>
-            @endif
-        </div>
-    </div>
 @endsection

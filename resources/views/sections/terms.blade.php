@@ -1,74 +1,37 @@
-<section id="syarat" class="min-h-screen py-16 md:py-20 bg-gradient-to-b from-white to-gray-50">
-    <div class="container mx-auto px-4 md:px-6">
-        <h2 class="section-title" data-aos="fade-up">
-            Syarat & Ketentuan
-        </h2>
+@php
+    $terms = [
+        ['icon' => 'bi-person-vcard', 'title' => 'Dokumen', 'body' => 'Serahkan KTP, ID card, dan SIM A yang masih berlaku, serta tinggalkan satu motor sebagai jaminan.'],
+        ['icon' => 'bi-clock-history', 'title' => 'Keterlambatan', 'body' => 'Denda 10% dari jumlah jam sewa.'],
+        ['icon' => 'bi-chat-dots', 'title' => 'Pemesanan', 'body' => 'Lewat WhatsApp atau datang langsung ke lokasi sebelum berangkat.'],
+        ['icon' => 'bi-fuel-pump', 'title' => 'BBM', 'body' => 'Ditanggung penyewa.'],
+        ['icon' => 'bi-tools', 'title' => 'Kerusakan', 'body' => 'Kerusakan karena kelalaian ditanggung penyewa.'],
+    ];
+@endphp
 
-        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
-            <div class="bg-white border border-gray-100 rounded-2xl p-6 md:p-8 shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1"
-            data-aos="fade-up">
-            <div
-                class="flex items-center justify-center w-14 h-14 mx-auto mb-4 bg-gradient-to-br from-yellow-400 to-orange-500 text-white rounded-2xl shadow-md">
-                <i class="bi bi-person-badge text-2xl"></i>
-            </div>
-            <h3 class="text-lg md:text-xl font-semibold text-gray-900 mb-3 text-center">Identitas</h3>
-            <p class="text-gray-600 text-sm md:text-base text-center leading-relaxed">Menyerahkan <span class="font-semibold text-gray-800">KTP, Id Card & SIM
-                    A</span>
-                yang masih berlaku, serta Meninggalkan Motor</p>
+<section id="syarat" class="on-dark surface-dark py-16 md:py-24" aria-labelledby="syarat-title">
+    <div class="container-page">
+        <div class="max-w-2xl">
+            <h2 id="syarat-title" class="text-3xl md:text-5xl">Syarat sewa</h2>
+            <p class="mt-4 text-lg text-white">Siapkan ini sebelum mengambil mobil, supaya serah terima cepat.</p>
         </div>
 
-        <div class="bg-white border border-gray-100 rounded-2xl p-6 md:p-8 shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1"
-            data-aos="fade-up" data-aos-delay="100">
-            <div class="flex items-center justify-center w-14 h-14 mx-auto mb-4 bg-gradient-to-br from-blue-400 to-blue-600 text-white rounded-2xl shadow-md">
-                <i class="bi bi-clock text-2xl"></i>
-            </div>
-            <h3 class="text-lg md:text-xl font-semibold text-gray-900 mb-3 text-center">Durasi</h3>
-            <p class="text-gray-600 text-sm md:text-base text-center leading-relaxed">Pemesanan via whatsapp atau<span class="font-semibold text-gray-800"> langsung
-                    kelokasi</span>
-                sebelum keberangkatan.</p>
-        </div>
+        <div class="mt-12 grid gap-x-10 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+            @foreach($terms as $term)
+                <div>
+                    <i class="bi {{ $term['icon'] }} text-4xl" aria-hidden="true"></i>
+                    <h3 class="mt-3 text-xl">{{ $term['title'] }}</h3>
+                    <p class="mt-2 text-white">{{ $term['body'] }}</p>
+                </div>
+            @endforeach
 
-        <div class="bg-white border border-gray-100 rounded-2xl p-6 md:p-8 shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1"
-            data-aos="fade-up" data-aos-delay="200">
-            <div class="flex items-center justify-center w-14 h-14 mx-auto mb-4 bg-gradient-to-br from-red-400 to-red-600 text-white rounded-2xl shadow-md">
-                <i class="bi bi-exclamation-triangle text-2xl"></i>
+            <div class="rounded-3xl border border-white/25 bg-white/5 p-6">
+                <h3 class="text-xl">Ada pertanyaan soal syarat?</h3>
+                <p class="mt-2 text-white">Tanyakan dulu sebelum datang, kami jawab lewat WhatsApp.</p>
+                <a href="https://wa.me/{{ $whatsappNumber }}?text={{ rawurlencode('Halo, saya mau tanya soal syarat sewa.') }}"
+                    target="_blank" rel="noopener noreferrer" class="btn-light mt-5">
+                    <i class="bi bi-whatsapp" aria-hidden="true"></i> Tanya syarat
+                </a>
             </div>
-            <h3 class="text-lg md:text-xl font-semibold text-gray-900 mb-3 text-center">Keterlambatan</h3>
-            <p class="text-gray-600 text-sm md:text-base text-center leading-relaxed">Denda keterlambatan <span class="font-semibold text-gray-800">10% dari jumlah
-                    jam sewa</span>.</p>
-        </div>
-
-        <div class="bg-white border border-gray-100 rounded-2xl p-6 md:p-8 shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1"
-            data-aos="fade-up" data-aos-delay="300">
-            <div
-                class="flex items-center justify-center w-14 h-14 mx-auto mb-4 bg-gradient-to-br from-green-400 to-green-600 text-white rounded-2xl shadow-md">
-                <i class="bi bi-fuel-pump text-2xl"></i>
-            </div>
-            <h3 class="text-lg md:text-xl font-semibold text-gray-900 mb-3 text-center">BBM</h3>
-            <p class="text-gray-600 text-sm md:text-base text-center leading-relaxed">Biaya <span class="font-semibold text-gray-800">BBM ditanggung penyewa</span>.
-            </p>
-        </div>
-
-        <div class="bg-white border border-gray-100 rounded-2xl p-6 md:p-8 shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1"
-            data-aos="fade-up" data-aos-delay="400">
-            <div
-                class="flex items-center justify-center w-14 h-14 mx-auto mb-4 bg-gradient-to-br from-purple-400 to-purple-600 text-white rounded-2xl shadow-md">
-                <i class="bi bi-tools text-2xl"></i>
-            </div>
-            <h3 class="text-lg md:text-xl font-semibold text-gray-900 mb-3 text-center">Kerusakan</h3>
-            <p class="text-gray-600 text-sm md:text-base text-center leading-relaxed">Kerusakan karena kelalaian <span class="font-semibold text-gray-800">ditanggung
-                    penyewa</span>.</p>
-        </div>
-
-        <div class="bg-white border border-gray-100 rounded-2xl p-6 md:p-8 shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1"
-            data-aos="fade-up" data-aos-delay="500">
-            <div
-                class="flex items-center justify-center w-14 h-14 mx-auto mb-4 bg-gradient-to-br from-orange-400 to-orange-600 text-white rounded-2xl shadow-md">
-                <i class="bi bi-geo-alt text-2xl"></i>
-            </div>
-            <h3 class="text-lg md:text-xl font-semibold text-gray-900 mb-3 text-center">Area Layanan</h3>
-            <p class="text-gray-600 text-sm md:text-base text-center leading-relaxed">Layanan antar jemput <span class="font-semibold text-gray-800">stasiun,
-                    bandara, dan acara pernikahan</span>.</p>
         </div>
     </div>
 </section>
